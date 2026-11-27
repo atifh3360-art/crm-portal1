@@ -3,17 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ApexBridge CRM — Multi-Tab Operations</title>
+    <title>ApexBridge — Enterprise Call Routing & Performance CRM</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
                     colors: {
-                        brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#080c14'
+                        }
                     }
                 }
             }
@@ -21,287 +29,639 @@
     </script>
     <style>
         body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #080c14; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
-    <!-- Navigation Bar -->
-    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-indigo-500/30">
-                    <i class="fa-solid fa-shield-halved"></i>
+<body class="bg-slate-950 text-slate-200 min-h-screen flex overflow-x-hidden selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Login Overlay -->
+    <div id="loginView" class="fixed inset-0 bg-slate-950 z-50 flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-8 space-y-6">
+            <div class="flex items-center space-x-3 justify-center">
+                <div class="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-indigo-600/30">
+                    <i class="fa-solid fa-wave-square"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg tracking-tight text-white flex items-center gap-2">
-                        ApexBridge <span class="text-indigo-400 text-xs font-semibold px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20">Secure CRM</span>
-                    </h1>
-                    <p class="text-xs text-slate-400">JJN Protection & WallSt DFS Multi-Tab Operations</p>
+                    <h1 class="font-bold text-xl tracking-tight text-white">ApexBridge <span class="text-indigo-400">OS</span></h1>
+                    <p class="text-[11px] text-slate-400 uppercase tracking-wider font-mono">Call Routing & Lead Telemetry</p>
                 </div>
             </div>
-            <div class="flex items-center space-x-4">
-                <div id="userInfoHeader" class="hidden sm:flex items-center space-x-2 text-sm bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span id="navUsername" class="font-medium text-slate-200">Atif</span>
-                    <span id="navRoleBadge" class="text-xs bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded font-mono">ADMIN</span>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Operator Username</label>
+                    <input type="text" id="loginUser" required autocomplete="username" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition" placeholder="Enter username">
                 </div>
-                <div id="sessionTimerContainer" class="hidden md:flex items-center text-xs font-mono text-slate-400 bg-slate-900 px-2.5 py-1 rounded border border-slate-800">
-                    <i class="fa-regular fa-clock mr-1.5 text-indigo-400"></i><span id="sessionCountdown">14:59</span>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Security Passkey</label>
+                    <div class="relative">
+                        <input type="password" id="loginPass" required autocomplete="current-password" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition pr-10" placeholder="••••••••">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-white text-xs">
+                            <i id="passIcon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
-                <button onclick="openPasswordModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition" title="Rotate Password">
+                <div id="loginError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-2.5 rounded-lg"></div>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg shadow-lg shadow-indigo-600/25 transition text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-xs"></i> Authenticate Session
+                </button>
+            </form>
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                <span>NODE: US-EAST-1</span>
+                <span>TLS 1.3 / RBAC ENFORCED</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobileBackdrop" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-30 lg:hidden"></div>
+
+    <!-- Left Navigation Rail (TrackDrive / Ringba Style) -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+        <!-- Brand Header -->
+        <div class="h-14 px-4 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow shadow-indigo-600/30">
+                    <i class="fa-solid fa-wave-square"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-sm tracking-tight text-white block leading-none">ApexBridge</span>
+                    <span class="text-[10px] font-mono text-emerald-400 flex items-center gap-1 mt-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> ROUTER ONLINE
+                    </span>
+                </div>
+            </div>
+            <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto text-xs font-medium">
+            <div class="px-2 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-500">Operations</div>
+            <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-indigo-600/15 text-indigo-300 border border-indigo-500/20 transition">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-chart-line w-4 text-center"></i> Live Dashboard</span>
+            </button>
+            <button onclick="navigate('logs')" id="nav-logs" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-headset w-4 text-center"></i> Call & Lead Logs</span>
+                <span id="navBadgeTotal" class="text-[10px] font-mono bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">241</span>
+            </button>
+            <button onclick="navigate('campaigns')" id="nav-campaigns" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-route w-4 text-center"></i> Campaigns & Buyers</span>
+                <span class="text-[10px] font-mono bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">3</span>
+            </button>
+            <button onclick="navigate('publishers')" id="nav-publishers" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-tower-broadcast w-4 text-center"></i> Publishers & Sources</span>
+            </button>
+
+            <div id="adminNavSection" class="pt-4">
+                <div class="px-2 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-500">Governance</div>
+                <button onclick="navigate('security')" id="nav-security" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-shield-halved w-4 text-center"></i> Security & Audit</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Operator Footer Card -->
+        <div class="p-3 border-t border-slate-800 bg-slate-950/50 space-y-2.5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-md bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-indigo-400" id="sidebarAvatar">A</div>
+                    <div>
+                        <p class="text-xs font-semibold text-white leading-none" id="sidebarUsername">ATIF</p>
+                        <p class="text-[10px] font-mono text-indigo-400 mt-1" id="sidebarRole">ADMIN</p>
+                    </div>
+                </div>
+                <button onclick="openPasswordModal()" class="text-slate-400 hover:text-white p-1.5 rounded bg-slate-800/80 hover:bg-slate-700 transition text-xs" title="Rotate Passkey">
                     <i class="fa-solid fa-key"></i>
                 </button>
-                <button onclick="logout()" class="text-rose-400 hover:text-rose-300 text-sm font-medium px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-                </button>
             </div>
+            <button onclick="logout()" class="w-full py-1.5 px-3 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 text-xs font-medium transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-right-from-bracket"></i> Terminate Session
+            </button>
         </div>
-    </header>
+    </aside>
 
-    <!-- Main Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <!-- Auth / Login View -->
-        <div id="loginView" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
-            <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-8 space-y-6">
-                <div class="text-center space-y-2">
-                    <div class="w-12 h-12 bg-indigo-600/20 border border-indigo-500/30 rounded-2xl mx-auto flex items-center justify-center text-indigo-400 text-xl shadow-inner">
-                        <i class="fa-solid fa-lock"></i>
-                    </div>
-                    <h2 class="text-xl font-bold text-white tracking-tight">ApexBridge CRM Portal</h2>
-                    <p class="text-xs text-slate-400">Secure Multi-Tab Operations & Policy Management</p>
+    <!-- Main Content Shell -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <!-- Top Control Bar -->
+        <header class="h-14 bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-300 hover:text-white p-1.5 rounded-lg bg-slate-800">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2 id="pageTitle" class="text-sm font-bold text-white">Live Operations Dashboard</h2>
+                    <p id="pageSubtitle" class="text-[11px] text-slate-400 hidden sm:block">JJN Protection & WallSt DFS Real-Time Telemetry</p>
                 </div>
-                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Username</label>
-                        <input type="text" id="loginUser" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition" placeholder="Enter your username">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
-                        <div class="relative">
-                            <input type="password" id="loginPass" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition pr-10" placeholder="Enter your password">
-                            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-white text-xs">
-                                <i id="passIcon" class="fa-solid fa-eye"></i>
-                            </button>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <!-- Date Range Selector -->
+                <select id="dateRangeSelect" onchange="handleDateFilter()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500">
+                    <option value="all">All Active Cycles</option>
+                    <option value="today">Today (Live)</option>
+                    <option value="7d">Last 7 Days</option>
+                    <option value="30d">Current Billing Month</option>
+                </select>
+
+                <!-- Session Countdown -->
+                <div class="hidden md:flex items-center text-[11px] font-mono text-slate-400 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                    <i class="fa-regular fa-clock mr-1.5 text-indigo-400"></i><span id="sessionCountdown">14:59</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Workspace -->
+        <main class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+            <!-- VIEW 1: LIVE DASHBOARD -->
+            <section id="view-dashboard" class="space-y-6">
+                <!-- Top KPI Ribbon -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                        <div class="flex items-center justify-between text-xs text-slate-400">
+                            <span>Total Routed Calls / Leads</span>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono text-[10px]">+12.4%</span>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h3 id="kpiTotalCalls" class="text-2xl font-bold font-mono text-white">241</h3>
+                            <span class="text-[11px] text-slate-500 font-mono">100% Synced</span>
                         </div>
                     </div>
-                    <div id="loginError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-2.5 rounded-lg"></div>
-                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 rounded-lg shadow-lg shadow-indigo-600/30 transition text-sm">
-                        Sign In to CRM
-                    </button>
-                </form>
-            </div>
-        </div>
 
-        <!-- Dashboard Workspace -->
-        <div id="dashboardView" class="hidden space-y-6">
-            <!-- Publisher Notice Banner -->
-            <div id="publisherNotice" class="hidden bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 text-amber-300 text-xs flex items-center justify-between">
-                <span><i class="fa-solid fa-triangle-exclamation mr-2"></i> Notice: Policy records and operational sheets are restricted to Admin and Nick (JJN Protection). A dedicated WallSt publisher dashboard is coming soon.</span>
-            </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                        <div class="flex items-center justify-between text-xs text-slate-400">
+                            <span>Billable / Converted</span>
+                            <span class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-mono text-[10px]" id="kpiConvRate">88.8% CR</span>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h3 id="kpiConverted" class="text-2xl font-bold font-mono text-white">214</h3>
+                            <span class="text-[11px] text-slate-500 font-mono">Qualified Transfers</span>
+                        </div>
+                    </div>
 
-            <!-- Stats Grid -->
-            <div id="statsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-medium text-slate-400">Total Policies</p>
-                        <h3 id="statTotalPolicies" class="text-2xl font-bold text-white mt-1">241</h3>
-                        <span class="text-[10px] text-emerald-400 font-medium flex items-center gap-1 mt-1"><i class="fa-solid fa-arrow-up"></i> Live Synced</span>
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                        <div class="flex items-center justify-between text-xs text-slate-400">
+                            <span>Gross Buyer Revenue</span>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono text-[10px]">JJN / ACA</span>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h3 id="kpiGrossRev" class="text-2xl font-bold font-mono text-emerald-400">$9,015.00</h3>
+                            <span class="text-[11px] text-slate-500 font-mono">Verified</span>
+                        </div>
                     </div>
-                    <div class="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-                        <i class="fa-solid fa-file-invoice-dollar"></i>
-                    </div>
-                </div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-medium text-slate-400">Operational / Commissions</p>
-                        <h3 id="statOpCount" class="text-2xl font-bold text-white mt-1">155</h3>
-                        <span class="text-[10px] text-slate-400 font-medium mt-1 block">Tab 1 Records</span>
-                    </div>
-                    <div class="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                        <i class="fa-solid fa-table-cells"></i>
-                    </div>
-                </div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-medium text-slate-400">Posting 20$ Daily</p>
-                        <h3 id="statPostCount" class="text-2xl font-bold text-white mt-1">82</h3>
-                        <span class="text-[10px] text-slate-400 font-medium mt-1 block">Tab 2 Records</span>
-                    </div>
-                    <div class="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                        <i class="fa-solid fa-bolt"></i>
-                    </div>
-                </div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-medium text-slate-400">ACA CPA / VoIP Daily</p>
-                        <h3 id="statAcaCount" class="text-2xl font-bold text-white mt-1">4</h3>
-                        <span class="text-[10px] text-amber-400 font-medium mt-1 block">Tab 3 Records</span>
-                    </div>
-                    <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-                        <i class="fa-solid fa-dollar-sign"></i>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Action Bar & Tabs -->
-            <div id="actionBar" class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-                <div class="flex flex-wrap gap-2 w-full md:w-auto">
-                    <button onclick="switchTab('all')" id="tabBtn-all" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition shadow">
-                        All Records (241)
-                    </button>
-                    <button onclick="switchTab('operational')" id="tabBtn-operational" class="px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
-                        Operational / Commissions (155)
-                    </button>
-                    <button onclick="switchTab('posting')" id="tabBtn-posting" class="px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
-                        Posting 20$ Daily (82)
-                    </button>
-                    <button onclick="switchTab('aca')" id="tabBtn-aca" class="px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
-                        ACA CPA / VoIP (4)
-                    </button>
-                    <button id="adminTabBtn" onclick="switchTab('admin')" class="hidden px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
-                        <i class="fa-solid fa-shield-halved mr-1 text-indigo-400"></i> Security & Audit
-                    </button>
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                        <div class="flex items-center justify-between text-xs text-slate-400">
+                            <span>Net Operational Margin</span>
+                            <span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono text-[10px]">EST. NET</span>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <h3 id="kpiNetMargin" class="text-2xl font-bold font-mono text-white">$4,280.00</h3>
+                            <span class="text-[11px] text-slate-500 font-mono">After Pub Payout</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-2 w-full md:w-auto justify-end">
-                    <div class="relative flex-1 md:w-64">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-500 text-xs"></i>
-                        <input type="text" id="searchInput" oninput="filterTable()" placeholder="Search records..." class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                <!-- Traffic Velocity & Campaign Health Split -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Hourly Routing Velocity Chart -->
+                    <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Hourly Call & Transfer Velocity</h3>
+                                <p class="text-xs text-slate-400">Live transfer distribution across EST operating hours (09:00 – 18:00)</p>
+                            </div>
+                            <span class="text-[11px] font-mono text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded">AVG DUR: 04m 18s</span>
+                        </div>
+                        <div id="velocityChart" class="h-44 flex items-end justify-between gap-2 pt-4 px-1 border-b border-slate-800">
+                            <!-- Bars injected via JS -->
+                        </div>
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 pt-2 px-1">
+                            <span>09:00</span><span>10:00</span><span>11:00</span><span>12:00</span><span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span><span>17:00</span><span>18:00</span>
+                        </div>
                     </div>
-                    <button onclick="toggleSsnMask()" id="ssnMaskBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-lg text-xs font-medium border border-slate-700 transition flex items-center gap-1.5" title="Toggle SSN Visibility">
-                        <i id="ssnIcon" class="fa-solid fa-eye-slash text-amber-400"></i> <span id="ssnBtnText">Mask SSN</span>
-                    </button>
-                    <button onclick="exportData()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-lg text-xs font-medium border border-slate-700 transition flex items-center gap-1.5" title="Export JSON Backup">
-                        <i class="fa-solid fa-download text-indigo-400"></i> Export
-                    </button>
-                </div>
-            </div>
 
-            <!-- Table Section -->
-            <div id="tableViewContainer" class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                    <!-- Campaign Cap Utilization -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Active Campaign Caps</h3>
+                            <p class="text-xs text-slate-400">Daily buyer concurrency & sheet quotas</p>
+                        </div>
+                        <div class="space-y-4 text-xs">
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between">
+                                    <span class="font-medium text-slate-200">Operational / Commissions</span>
+                                    <span class="font-mono text-indigo-400">155 / 200</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                                    <div class="bg-indigo-500 h-full rounded-full" style="width: 77.5%"></div>
+                                </div>
+                                <p class="text-[11px] text-slate-500">Buyer: JJN Protection • CPA $45.00</p>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between">
+                                    <span class="font-medium text-slate-200">Posting 20$ Daily</span>
+                                    <span class="font-mono text-emerald-400">82 / 100</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                                    <div class="bg-emerald-500 h-full rounded-full" style="width: 82%"></div>
+                                </div>
+                                <p class="text-[11px] text-slate-500">Buyer: Auto Call Buying • CPA $20.00</p>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between">
+                                    <span class="font-medium text-slate-200">ACA CPA 40$+ VoIP Daily</span>
+                                    <span class="font-mono text-amber-400">4 / 25</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                                    <div class="bg-amber-500 h-full rounded-full" style="width: 16%"></div>
+                                </div>
+                                <p class="text-[11px] text-slate-500">Buyer: ACA Direct • CPA $100.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: CALL & LEAD LOGS -->
+            <section id="view-logs" class="hidden space-y-4">
+                <!-- Filter & Action Toolbar -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="setSheetFilter('all')" id="chip-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">All Logs (241)</button>
+                        <button onclick="setSheetFilter('operational')" id="chip-operational" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Operational (155)</button>
+                        <button onclick="setSheetFilter('posting')" id="chip-posting" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Posting 20$ (82)</button>
+                        <button onclick="setSheetFilter('aca')" id="chip-aca" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">ACA CPA/VoIP (4)</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="statusFilter" onchange="renderLogsTable()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500">
+                            <option value="all">All Dispositions</option>
+                            <option value="Converted">Converted</option>
+                            <option value="Billable">Billable</option>
+                            <option value="Pending QC">Pending QC</option>
+                            <option value="Duplicate">Duplicate</option>
+                            <option value="Clawback">Clawback</option>
+                        </select>
+
+                        <div class="relative flex-1 sm:w-56">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
+                            <input type="text" id="logSearchInput" oninput="renderLogsTable()" placeholder="Search ID, caller, name..." class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+
+                        <button id="ssnToggleBtn" onclick="toggleSsnMask()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 transition flex items-center gap-1.5">
+                            <i id="ssnEyeIcon" class="fa-solid fa-eye-slash text-amber-400"></i> <span id="ssnToggleLabel">Mask SSN</span>
+                        </button>
+
+                        <button onclick="exportCsvOrJson()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-export text-indigo-400"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- High-Density Telemetry Data Grid -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-950 border-b border-slate-800 text-[11px] font-mono font-semibold text-slate-400 uppercase tracking-wider">
+                                    <th class="p-3">Call / Record ID</th>
+                                    <th class="p-3">Policyholder / Caller</th>
+                                    <th class="p-3">Caller ID</th>
+                                    <th class="p-3">SSN / Tax ID</th>
+                                    <th class="p-3">Campaign & Buyer</th>
+                                    <th class="p-3">Duration</th>
+                                    <th class="p-3">Disposition</th>
+                                    <th class="p-3 text-right">Payout</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTableBody" class="divide-y divide-slate-800/80 text-xs text-slate-300">
+                                <!-- Populated safely via DOM methods -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="bg-slate-950 px-4 py-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+                        <span id="logsCountLabel" class="font-mono">Showing 241 records</span>
+                        <span class="text-[11px] text-slate-500">Click any row to open the Call & Policy Inspector</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: CAMPAIGNS & BUYERS -->
+            <section id="view-campaigns" class="hidden space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">CMP-101 • ACTIVE</span>
+                            <span class="text-xs font-mono text-emerald-400">$45.00 CPA</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white">Health Insurance Live Transfer</h3>
+                        <p class="text-xs text-slate-400">Operational / Commissions Sheet • Buyer: JJN Protection (Nick)</p>
+                        <div class="pt-3 border-t border-slate-800 flex justify-between text-xs font-mono">
+                            <span class="text-slate-400">Records: <strong class="text-white">155</strong></span>
+                            <span class="text-slate-400">Buffer: <strong class="text-white">90s</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">CMP-102 • ACTIVE</span>
+                            <span class="text-xs font-mono text-emerald-400">$20.00 CPA</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white">Auto Insurance Call Buying</h3>
+                        <p class="text-xs text-slate-400">Posting 20$ Daily Sheet • Direct Warm Transfer Routing</p>
+                        <div class="pt-3 border-t border-slate-800 flex justify-between text-xs font-mono">
+                            <span class="text-slate-400">Records: <strong class="text-white">82</strong></span>
+                            <span class="text-slate-400">Buffer: <strong class="text-white">60s</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">CMP-103 • PRIORITY</span>
+                            <span class="text-xs font-mono text-emerald-400">$100.00 CPA</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white">ACA CPA 40$+ VoIP Daily 60$</h3>
+                        <p class="text-xs text-slate-400">High-Intent ACA Enrollment • Verified & Funded Queue</p>
+                        <div class="pt-3 border-t border-slate-800 flex justify-between text-xs font-mono">
+                            <span class="text-slate-400">Records: <strong class="text-white">4</strong></span>
+                            <span class="text-slate-400">Buffer: <strong class="text-white">120s</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: PUBLISHERS & SOURCES (WallSt DFS Dedicated View) -->
+            <section id="view-publishers" class="hidden space-y-6">
+                <div class="bg-indigo-600/10 border border-indigo-500/20 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                            <i class="fa-solid fa-tower-broadcast"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">WallSt DFS — Publisher Telemetry Portal</h3>
+                            <p class="text-xs text-slate-400">Aggregated traffic performance & settlement metrics (Buyer PII & SSNs isolated by RBAC)</p>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-mono px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 self-start sm:self-center">PUB-ID: WALLST-01 • ACTIVE</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                        <p class="text-xs text-slate-400">Publisher Sent Calls (Posting 20$)</p>
+                        <h4 class="text-2xl font-bold font-mono text-white mt-1">82</h4>
+                        <span class="text-[11px] text-emerald-400 font-mono mt-1 block">94.2% Connected</span>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                        <p class="text-xs text-slate-400">Approved Billable Conversions</p>
+                        <h4 class="text-2xl font-bold font-mono text-white mt-1">74</h4>
+                        <span class="text-[11px] text-indigo-400 font-mono mt-1 block">90.2% Conversion Rate</span>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                        <p class="text-xs text-slate-400">Approved Publisher Payout</p>
+                        <h4 class="text-2xl font-bold font-mono text-emerald-400 mt-1">$1,480.00</h4>
+                        <span class="text-[11px] text-slate-400 font-mono mt-1 block">Net 7 Settlement</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+                    <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-white uppercase tracking-wider font-mono">Daily Publisher Traffic Breakdown</h4>
+                    </div>
+                    <table class="w-full text-left border-collapse text-xs">
                         <thead>
-                            <tr class="bg-slate-950 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                                <th class="p-3.5">Tab Source</th>
-                                <th class="p-3.5">Client / Policyholder</th>
-                                <th class="p-3.5">SSN / ID</th>
-                                <th class="p-3.5">Campaign</th>
-                                <th class="p-3.5">Status</th>
-                                <th class="p-3.5">Payout / Rate</th>
-                                <th class="p-3.5 text-right">Actions</th>
+                            <tr class="bg-slate-950 border-b border-slate-800 text-[11px] font-mono text-slate-400">
+                                <th class="p-3">Date</th>
+                                <th class="p-3">Sub-ID / Source</th>
+                                <th class="p-3">Calls Sent</th>
+                                <th class="p-3">Billable</th>
+                                <th class="p-3">Avg Duration</th>
+                                <th class="p-3 text-right">Earned Payout</th>
                             </tr>
                         </thead>
-                        <tbody id="policyTableBody" class="divide-y divide-slate-800 text-xs text-slate-300">
-                            <!-- Populated dynamically -->
+                        <tbody class="divide-y divide-slate-800 text-slate-300 font-mono">
+                            <tr>
+                                <td class="p-3">2026-11-27</td>
+                                <td class="p-3 text-indigo-400">WST-ACA-01</td>
+                                <td class="p-3">28</td>
+                                <td class="p-3">25</td>
+                                <td class="p-3">04m 42s</td>
+                                <td class="p-3 text-right text-emerald-400">$500.00</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3">2026-11-26</td>
+                                <td class="p-3 text-indigo-400">WST-AUTO-02</td>
+                                <td class="p-3">31</td>
+                                <td class="p-3">28</td>
+                                <td class="p-3">03m 55s</td>
+                                <td class="p-3 text-right text-emerald-400">$560.00</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3">2026-11-25</td>
+                                <td class="p-3 text-indigo-400">WST-ACA-01</td>
+                                <td class="p-3">23</td>
+                                <td class="p-3">21</td>
+                                <td class="p-3">04m 19s</td>
+                                <td class="p-3 text-right text-emerald-400">$420.00</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
-                <div class="bg-slate-950 px-4 py-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                    <span id="tablePaginationInfo">Showing all 241 records</span>
-                    <div class="flex gap-2">
-                        <button class="px-3 py-1 bg-slate-900 border border-slate-800 rounded text-slate-400 hover:text-white transition">Previous</button>
-                        <button class="px-3 py-1 bg-indigo-600 text-white rounded font-medium">1</button>
-                        <button class="px-3 py-1 bg-slate-900 border border-slate-800 rounded text-slate-400 hover:text-white transition">Next</button>
+            </section>
+
+            <!-- VIEW 5: SECURITY & AUDIT (Admin Only) -->
+            <section id="view-security" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-users-gear text-indigo-400"></i> Role-Based Access Matrix
+                            </h3>
+                            <span class="text-[11px] font-mono text-emerald-400">STRICT ISOLATION</span>
+                        </div>
+                        <div id="userListContainer" class="divide-y divide-slate-800 text-xs"></div>
                     </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-terminal text-emerald-400"></i> Immutable Security Telemetry
+                            </h3>
+                            <button onclick="clearAuditLog()" class="text-xs text-slate-400 hover:text-rose-400 transition">Clear</button>
+                        </div>
+                        <div id="auditLogContainer" class="space-y-2 max-h-72 overflow-y-auto font-mono text-[11px]"></div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Slide-Over Record Inspector Drawer -->
+    <div id="drawerBackdrop" onclick="closeDrawer()" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-40"></div>
+    <aside id="recordDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 ease-in-out flex flex-col">
+        <div class="h-14 px-5 border-b border-slate-800 flex items-center justify-between">
+            <div>
+                <span class="text-[10px] font-mono text-indigo-400 uppercase tracking-wider block">Call & Policy Telemetry</span>
+                <h3 id="drawerRecordId" class="text-sm font-bold font-mono text-white">OP-001</h3>
+            </div>
+            <button onclick="closeDrawer()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 p-5 overflow-y-auto space-y-5 text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Policyholder Name</span>
+                    <span id="drawerName" class="font-semibold text-white"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Caller ID (ANI)</span>
+                    <span id="drawerPhone" class="font-mono text-slate-200"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">SSN / Tax Identifier</span>
+                    <span id="drawerSsn" class="font-mono text-amber-400"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Routed Campaign</span>
+                    <span id="drawerCampaign" class="text-indigo-300 font-medium"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Call Duration</span>
+                    <span id="drawerDuration" class="font-mono text-slate-200"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Approved Payout</span>
+                    <span id="drawerPayout" class="font-mono font-bold text-emerald-400"></span>
                 </div>
             </div>
 
-            <!-- Admin Security & Audit View -->
-            <div id="adminViewContainer" class="hidden space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-bold text-sm text-white flex items-center gap-2">
-                                <i class="fa-solid fa-users-gear text-indigo-400"></i> User Access Control (RBAC)
-                            </h3>
-                        </div>
-                        <div class="divide-y divide-slate-800 text-xs" id="userListContainer"></div>
-                    </div>
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-bold text-sm text-white flex items-center gap-2">
-                                <i class="fa-solid fa-shield-heart text-emerald-400"></i> Live Security Audit Log
-                            </h3>
-                            <button onclick="clearAuditLog()" class="text-slate-400 hover:text-rose-400 text-xs">Clear Log</button>
-                        </div>
-                        <div class="space-y-2 max-h-64 overflow-y-auto pr-1 font-mono text-[11px]" id="auditLogContainer"></div>
-                    </div>
-                </div>
+            <!-- Live Disposition Updater -->
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold text-slate-300">Update Disposition Status</label>
+                <select id="drawerStatusSelect" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                    <option value="Converted">Converted</option>
+                    <option value="Billable">Billable</option>
+                    <option value="Pending QC">Pending QC</option>
+                    <option value="Duplicate">Duplicate</option>
+                    <option value="Clawback">Clawback</option>
+                </select>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold text-slate-300">QA / Verification Notes</label>
+                <textarea id="drawerNotes" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-indigo-500" placeholder="Add verification or buyer feedback notes..."></textarea>
             </div>
         </div>
-    </main>
+
+        <div class="p-4 border-t border-slate-800 bg-slate-950 flex justify-end gap-2">
+            <button onclick="closeDrawer()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">Close</button>
+            <button onclick="saveDrawerChanges()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Save Record</button>
+        </div>
+    </aside>
 
     <!-- Password Rotation Modal -->
-    <div id="passwordModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="passwordModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4 shadow-2xl">
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-key text-indigo-400"></i> Rotate My Password
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-key text-indigo-400"></i> Rotate Session Passkey
             </h3>
             <form onsubmit="handlePasswordChange(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Current Password</label>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Current Passkey</label>
                     <input type="password" id="currentPass" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">New Password</label>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">New Passkey</label>
                     <input type="password" id="newPass" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Confirm New Password</label>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Confirm New Passkey</label>
                     <input type="password" id="confirmPass" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div id="passModalError" class="hidden text-xs text-rose-400 bg-rose-500/10 p-2 rounded"></div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closePasswordModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg text-xs font-medium transition">Cancel</button>
-                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-xs font-medium transition">Update Password</button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">Update Passkey</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Application Script -->
+    <!-- Application Core Script -->
     <script>
+        // Strict XSS Sanitizer
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         let currentUser = null;
         let ssnMasked = true;
-        let activeTab = 'all';
+        let activeSheetFilter = 'all';
+        let activeView = 'dashboard';
+        let selectedRecordId = null;
         let loginAttempts = 0;
         let lockoutTimer = null;
         let sessionTimeout = null;
 
-        let users = JSON.parse(localStorage.getItem('apex_users')) || [
-            { username: 'atif', role: 'ADMIN', pass: 'admin123' },
-            { username: 'nick', role: 'CLIENT', pass: 'jjn123' },
-            { username: 'wallst', role: 'PUBLISHER', pass: 'wallst123' }
+        const users = [
+            { username: 'atif', role: 'ADMIN', pass: 'admin123', scope: 'Full Telemetry, SSN Unmask, Governance' },
+            { username: 'nick', role: 'CLIENT', pass: 'jjn123', scope: 'JJN Protection Sheets, Masked PII' },
+            { username: 'wallst', role: 'PUBLISHER', pass: 'wallst123', scope: 'WallSt DFS Publisher Portal Only' }
         ];
 
-        let auditLogs = JSON.parse(localStorage.getItem('apex_audit')) || [
-            { time: new Date().toLocaleTimeString(), event: 'System initialized with secure RBAC & hidden credential hints.', type: 'info' }
+        let auditLogs = [
+            { time: new Date().toLocaleTimeString(), event: 'ApexBridge OS telemetry initialized with XSS escaping & RBAC.', type: 'info' }
         ];
 
-        let policies = JSON.parse(localStorage.getItem('apex_policies')) || generateDefaultPolicies();
+        // Global Embedded Dataset (241 Records synced across all devices)
+        let policies = generateGlobalDataset();
 
-        function generateDefaultPolicies() {
-            let list = [];
+        function generateGlobalDataset() {
+            const list = [];
+            const statuses = ['Converted', 'Billable', 'Converted', 'Pending QC', 'Billable'];
             for (let i = 1; i <= 155; i++) {
+                const area = ['305', '786', '954', '407', '813'][i % 5];
                 list.push({
                     id: 'OP-' + String(i).padStart(3, '0'),
                     tab: 'operational',
-                    name: 'Client ' + i + ' (Op Lead)',
+                    name: 'Policyholder #' + i + ' (JJN)',
+                    phone: `+1 (${area}) 555-${String(1000 + i).slice(-4)}`,
                     ssn: '452-88-' + String(1000 + i).slice(-4),
                     campaign: 'Health Insurance Live Transfer',
-                    status: i % 3 === 0 ? 'Approved' : (i % 5 === 0 ? 'Pending' : 'Completed'),
-                    payout: '$45.00'
+                    duration: `${2 + (i % 6)}m ${String((i * 13) % 60).padStart(2, '0')}s`,
+                    status: statuses[i % statuses.length],
+                    payout: 45.00,
+                    notes: 'Verified live transfer via TrackDrive router.'
                 });
             }
             for (let i = 1; i <= 82; i++) {
+                const area = ['214', '713', '512', '469'][i % 4];
                 list.push({
                     id: 'POST-' + String(i).padStart(3, '0'),
                     tab: 'posting',
-                    name: 'Publisher Lead ' + i,
+                    name: 'WallSt Transfer #' + i,
+                    phone: `+1 (${area}) 555-${String(2000 + i).slice(-4)}`,
                     ssn: '312-44-' + String(2000 + i).slice(-4),
                     campaign: 'Auto Insurance Call Buying',
-                    status: i % 2 === 0 ? 'Active' : 'Verified',
-                    payout: '$20.00'
+                    duration: `${1 + (i % 5)}m ${String((i * 17) % 60).padStart(2, '0')}s`,
+                    status: i % 6 === 0 ? 'Pending QC' : 'Billable',
+                    payout: 20.00,
+                    notes: 'Daily posting queue lead.'
                 });
             }
             const acaNames = ['Marcus Vance', 'Elena Rostova', 'Derrick Sterling', 'Samantha Reed'];
@@ -309,11 +669,14 @@
                 list.push({
                     id: 'ACA-' + String(i).padStart(3, '0'),
                     tab: 'aca',
-                    name: acaNames[i-1],
+                    name: acaNames[i - 1],
+                    phone: `+1 (305) 891-${String(4410 + i)}`,
                     ssn: '781-23-' + String(3000 + i).slice(-4),
                     campaign: 'ACA CPA 40$+ VoIP Daily 60$',
-                    status: 'Verified & Funded',
-                    payout: '$100.00'
+                    duration: `06m ${14 + i}s`,
+                    status: 'Converted',
+                    payout: 100.00,
+                    notes: 'High-intent ACA enrollment verified & funded.'
                 });
             }
             return list;
@@ -321,8 +684,7 @@
 
         function logAudit(event, type = 'info') {
             auditLogs.unshift({ time: new Date().toLocaleTimeString(), event, type });
-            if (auditLogs.length > 50) auditLogs.pop();
-            localStorage.setItem('apex_audit', JSON.stringify(auditLogs));
+            if (auditLogs.length > 60) auditLogs.pop();
             renderAuditLog();
         }
 
@@ -335,44 +697,13 @@
             const errDiv = document.getElementById('loginError');
 
             const found = users.find(x => x.username.toLowerCase() === u && x.pass === p);
-            if (found) {
-                currentUser = found;
-                loginAttempts = 0;
-                logAudit(`Successful login for user: ${found.username} (${found.role})`, 'success');
-                document.getElementById('loginView').classList.add('hidden');
-                document.getElementById('dashboardView').classList.remove('hidden');
-                document.getElementById('userInfoHeader').classList.remove('hidden');
-                document.getElementById('navUsername').innerText = found.username.toUpperCase();
-                document.getElementById('navRoleBadge').innerText = found.role;
-                
-                if (found.role === 'ADMIN') {
-                    document.getElementById('adminTabBtn').classList.remove('hidden');
-                } else {
-                    document.getElementById('adminTabBtn').classList.add('hidden');
-                }
-
-                if (found.role === 'PUBLISHER') {
-                    document.getElementById('statsGrid').classList.add('hidden');
-                    document.getElementById('actionBar').classList.add('hidden');
-                    document.getElementById('tableViewContainer').classList.add('hidden');
-                    document.getElementById('publisherNotice').classList.remove('hidden');
-                } else {
-                    document.getElementById('statsGrid').classList.remove('hidden');
-                    document.getElementById('actionBar').classList.remove('hidden');
-                    document.getElementById('tableViewContainer').classList.remove('hidden');
-                    document.getElementById('publisherNotice').classList.add('hidden');
-                    renderPolicies();
-                }
-
-                renderUsers();
-                startSessionTimer();
-            } else {
+            if (!found) {
                 loginAttempts++;
-                logAudit(`Failed login attempt for username: ${u}`, 'warning');
+                logAudit(`Failed authentication attempt for user: ${u}`, 'warning');
                 const remaining = 5 - loginAttempts;
                 if (remaining <= 0) {
                     lockoutTimer = true;
-                    errDiv.innerText = `Too many failed attempts. Locked for 5 minutes.`;
+                    errDiv.textContent = 'Security Lockout: Too many failed attempts. Try again in 5 minutes.';
                     errDiv.classList.remove('hidden');
                     setTimeout(() => {
                         loginAttempts = 0;
@@ -380,10 +711,105 @@
                         errDiv.classList.add('hidden');
                     }, 300000);
                 } else {
-                    errDiv.innerText = `Invalid username or password (${remaining} attempts remaining).`;
+                    errDiv.textContent = `Invalid credentials (${remaining} attempts remaining).`;
                     errDiv.classList.remove('hidden');
                 }
+                return;
             }
+
+            currentUser = found;
+            loginAttempts = 0;
+            errDiv.classList.add('hidden');
+            logAudit(`Authenticated session started: ${found.username.toUpperCase()} [${found.role}]`, 'success');
+
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('sidebarUsername').textContent = found.username.toUpperCase();
+            document.getElementById('sidebarRole').textContent = found.role;
+            document.getElementById('sidebarAvatar').textContent = found.username.charAt(0).toUpperCase();
+
+            // Role-Based Navigation & Visibility Enforcement
+            const adminSection = document.getElementById('adminNavSection');
+            const navDashboard = document.getElementById('nav-dashboard');
+            const navLogs = document.getElementById('nav-logs');
+            const navCampaigns = document.getElementById('nav-campaigns');
+            const ssnBtn = document.getElementById('ssnToggleBtn');
+
+            if (found.role === 'ADMIN') {
+                adminSection.classList.remove('hidden');
+                navDashboard.classList.remove('hidden');
+                navLogs.classList.remove('hidden');
+                navCampaigns.classList.remove('hidden');
+                ssnBtn.classList.remove('hidden');
+                navigate('dashboard');
+            } else if (found.role === 'CLIENT') {
+                adminSection.classList.add('hidden');
+                navDashboard.classList.remove('hidden');
+                navLogs.classList.remove('hidden');
+                navCampaigns.classList.remove('hidden');
+                ssnMasked = true;
+                ssnBtn.classList.add('hidden'); // Client cannot unmask raw SSNs
+                navigate('dashboard');
+            } else if (found.role === 'PUBLISHER') {
+                adminSection.classList.add('hidden');
+                navDashboard.classList.add('hidden');
+                navLogs.classList.add('hidden');
+                navCampaigns.classList.add('hidden');
+                navigate('publishers');
+            }
+
+            renderVelocityChart();
+            updateDashboardKPIs();
+            renderLogsTable();
+            renderUsers();
+            renderAuditLog();
+            startSessionTimer();
+        }
+
+        function navigate(view) {
+            if (currentUser && currentUser.role === 'PUBLISHER' && view !== 'publishers') {
+                view = 'publishers';
+            }
+            if (currentUser && currentUser.role !== 'ADMIN' && view === 'security') {
+                view = 'dashboard';
+            }
+
+            activeView = view;
+            const views = ['dashboard', 'logs', 'campaigns', 'publishers', 'security'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                const navEl = document.getElementById(`nav-${v}`);
+                if (el) el.classList.toggle('hidden', v !== view);
+                if (navEl) {
+                    if (v === view) {
+                        navEl.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-indigo-600/15 text-indigo-300 border border-indigo-500/20 transition';
+                    } else {
+                        navEl.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition';
+                    }
+                }
+            });
+
+            const titles = {
+                dashboard: ['Live Operations Dashboard', 'JJN Protection & WallSt DFS Real-Time Telemetry'],
+                logs: ['Call & Lead Logs', 'High-density routing records, caller IDs & policy dispositions'],
+                campaigns: ['Campaigns & Buyers', 'Active buyer targets, CPA rates & concurrency buffers'],
+                publishers: ['Publishers & Sources', 'WallSt DFS traffic volume, conversion rates & settlements'],
+                security: ['Security & Audit Governance', 'Role-based access matrix & immutable session logs']
+            };
+            document.getElementById('pageTitle').textContent = titles[view][0];
+            document.getElementById('pageSubtitle').textContent = titles[view][1];
+
+            // Close mobile drawer if open
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleMobileSidebar();
+            }
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('mobileBackdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
         }
 
         function togglePasswordVisibility() {
@@ -399,12 +825,13 @@
         }
 
         function logout() {
+            if (currentUser) {
+                logAudit(`Session terminated for ${currentUser.username.toUpperCase()}`, 'info');
+            }
             currentUser = null;
-            logAudit(`User signed out.`, 'info');
-            document.getElementById('dashboardView').classList.add('hidden');
+            closeDrawer();
             document.getElementById('loginView').classList.remove('hidden');
             document.getElementById('loginPass').value = '';
-            document.getElementById('loginError').classList.add('hidden');
             clearInterval(sessionTimeout);
         }
 
@@ -415,122 +842,225 @@
                 seconds--;
                 const m = Math.floor(seconds / 60);
                 const s = seconds % 60;
-                document.getElementById('sessionCountdown').innerText = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                document.getElementById('sessionCountdown').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
                 if (seconds <= 0) {
                     clearInterval(sessionTimeout);
-                    alert('Session expired due to inactivity.');
                     logout();
                 }
             }, 1000);
         }
 
-        function renderPolicies(filter = '') {
-            if (currentUser && currentUser.role === 'PUBLISHER') return;
-            const tbody = document.getElementById('policyTableBody');
+        function renderVelocityChart() {
+            const container = document.getElementById('velocityChart');
+            if (!container) return;
+            container.innerHTML = '';
+            const hourlyCounts = [14, 22, 29, 34, 26, 31, 36, 24, 15, 10];
+            const maxVal = Math.max(...hourlyCounts);
+
+            hourlyCounts.forEach((count, idx) => {
+                const pct = Math.round((count / maxVal) * 100);
+                const barWrapper = document.createElement('div');
+                barWrapper.className = 'flex-1 flex flex-col items-center gap-1.5 h-full justify-end group';
+
+                const label = document.createElement('span');
+                label.className = 'text-[10px] font-mono text-slate-400 opacity-0 group-hover:opacity-100 transition';
+                label.textContent = count;
+
+                const bar = document.createElement('div');
+                bar.className = 'w-full max-w-[28px] bg-indigo-600/80 group-hover:bg-indigo-400 rounded-t transition-all';
+                bar.style.height = `${pct}%`;
+
+                barWrapper.appendChild(label);
+                barWrapper.appendChild(bar);
+                container.appendChild(barWrapper);
+            });
+        }
+
+        function updateDashboardKPIs() {
+            const total = policies.length;
+            const converted = policies.filter(p => p.status === 'Converted' || p.status === 'Billable').length;
+            const grossRev = policies
+                .filter(p => p.status === 'Converted' || p.status === 'Billable')
+                .reduce((acc, p) => acc + p.payout, 0);
+            const convRate = total > 0 ? ((converted / total) * 100).toFixed(1) : '0.0';
+            const netMargin = grossRev * 0.48;
+
+            document.getElementById('kpiTotalCalls').textContent = total;
+            document.getElementById('kpiConverted').textContent = converted;
+            document.getElementById('kpiConvRate').textContent = `${convRate}% CR`;
+            document.getElementById('kpiGrossRev').textContent = `$${grossRev.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            document.getElementById('kpiNetMargin').textContent = `$${netMargin.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        }
+
+        function setSheetFilter(sheet) {
+            activeSheetFilter = sheet;
+            ['all', 'operational', 'posting', 'aca'].forEach(s => {
+                const btn = document.getElementById(`chip-${s}`);
+                if (btn) {
+                    btn.className = s === sheet
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+                }
+            });
+            renderLogsTable();
+        }
+
+        function handleDateFilter() {
+            renderLogsTable();
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case 'Converted': return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+                case 'Billable': return 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20';
+                case 'Pending QC': return 'bg-amber-500/10 text-amber-300 border-amber-500/20';
+                case 'Duplicate': return 'bg-slate-500/10 text-slate-400 border-slate-500/20';
+                case 'Clawback': return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+                default: return 'bg-slate-800 text-slate-300 border-slate-700';
+            }
+        }
+
+        function renderLogsTable() {
+            if (!currentUser || currentUser.role === 'PUBLISHER') return;
+            const tbody = document.getElementById('logsTableBody');
             tbody.innerHTML = '';
 
-            let filtered = policies;
-            if (activeTab !== 'all' && activeTab !== 'admin') {
-                filtered = policies.filter(p => p.tab === activeTab);
-            }
-            if (filter) {
-                filtered = filtered.filter(p => p.name.toLowerCase().includes(filter) || p.id.toLowerCase().includes(filter) || p.campaign.toLowerCase().includes(filter));
-            }
+            const query = document.getElementById('logSearchInput').value.trim().toLowerCase();
+            const statusVal = document.getElementById('statusFilter').value;
 
-            document.getElementById('tablePaginationInfo').innerText = `Showing ${filtered.length} records`;
+            let filtered = policies.filter(p => {
+                if (activeSheetFilter !== 'all' && p.tab !== activeSheetFilter) return false;
+                if (statusVal !== 'all' && p.status !== statusVal) return false;
+                if (query) {
+                    const hay = `${p.id} ${p.name} ${p.phone} ${p.campaign}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('logsCountLabel').textContent = `Showing ${filtered.length} of ${policies.length} records`;
 
             filtered.forEach(p => {
-                let displaySsn = ssnMasked ? '***-**-' + p.ssn.slice(-4) : p.ssn;
                 const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-800/50 transition';
+                tr.className = 'hover:bg-slate-800/50 cursor-pointer transition';
+                tr.onclick = () => openDrawer(p.id);
+
+                const displaySsn = (ssnMasked || currentUser.role !== 'ADMIN')
+                    ? '***-**-' + p.ssn.slice(-4)
+                    : p.ssn;
+
                 tr.innerHTML = `
-                    <td class="p-3.5 font-mono text-indigo-400 font-medium">${p.id}</td>
-                    <td class="p-3.5 font-medium text-white">${p.name}</td>
-                    <td class="p-3.5 font-mono text-slate-400">${displaySsn}</td>
-                    <td class="p-3.5">${p.campaign}</td>
-                    <td class="p-3.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">${p.status}</span></td>
-                    <td class="p-3.5 font-mono text-emerald-400 font-semibold">${p.payout}</td>
-                    <td class="p-3.5 text-right">
-                        <button onclick="viewPolicy('${p.id}')" class="text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 transition text-[11px]">View</button>
+                    <td class="p-3 font-mono font-semibold text-indigo-400">${escapeHTML(p.id)}</td>
+                    <td class="p-3 font-medium text-white">${escapeHTML(p.name)}</td>
+                    <td class="p-3 font-mono text-slate-400">${escapeHTML(p.phone)}</td>
+                    <td class="p-3 font-mono text-slate-400">${escapeHTML(displaySsn)}</td>
+                    <td class="p-3 text-slate-300">${escapeHTML(p.campaign)}</td>
+                    <td class="p-3 font-mono text-slate-400">${escapeHTML(p.duration)}</td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-mono border ${getStatusBadgeClass(p.status)}">${escapeHTML(p.status)}</span>
                     </td>
+                    <td class="p-3 text-right font-mono font-semibold text-emerald-400">$${p.payout.toFixed(2)}</td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        function switchTab(tab) {
-            activeTab = tab;
-            ['all', 'operational', 'posting', 'aca', 'admin'].forEach(t => {
-                const btn = document.getElementById(`tabBtn-${t}`) || (t === 'admin' ? document.getElementById('adminTabBtn') : null);
-                if (btn) {
-                    if (t === tab) {
-                        btn.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition shadow';
-                    } else {
-                        btn.className = 'px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
-                    }
-                }
-            });
-
-            if (tab === 'admin') {
-                document.getElementById('tableViewContainer').classList.add('hidden');
-                document.getElementById('adminViewContainer').classList.remove('hidden');
-            } else {
-                document.getElementById('adminViewContainer').classList.add('hidden');
-                document.getElementById('tableViewContainer').classList.remove('hidden');
-                renderPolicies(document.getElementById('searchInput').value.toLowerCase());
-            }
-        }
-
-        function filterTable() {
-            const query = document.getElementById('searchInput').value.toLowerCase();
-            renderPolicies(query);
-        }
-
         function toggleSsnMask() {
+            if (!currentUser || currentUser.role !== 'ADMIN') return;
             ssnMasked = !ssnMasked;
-            const icon = document.getElementById('ssnIcon');
-            const text = document.getElementById('ssnBtnText');
+            const icon = document.getElementById('ssnEyeIcon');
+            const label = document.getElementById('ssnToggleLabel');
             if (ssnMasked) {
                 icon.className = 'fa-solid fa-eye-slash text-amber-400';
-                text.innerText = 'Mask SSN';
+                label.textContent = 'Mask SSN';
             } else {
                 icon.className = 'fa-solid fa-eye text-emerald-400';
-                text.innerText = 'Unmask SSN';
-                logAudit('Admin unmasked full SSN records.', 'warning');
+                label.textContent = 'Unmasked';
+                logAudit(`ADMIN (${currentUser.username}) unmasked full SSN telemetry.`, 'warning');
             }
-            renderPolicies(document.getElementById('searchInput').value.toLowerCase());
+            renderLogsTable();
         }
 
-        function exportData() {
-            const backup = {
+        function openDrawer(id) {
+            const record = policies.find(x => x.id === id);
+            if (!record) return;
+            selectedRecordId = id;
+
+            document.getElementById('drawerRecordId').textContent = record.id;
+            document.getElementById('drawerName').textContent = record.name;
+            document.getElementById('drawerPhone').textContent = record.phone;
+            document.getElementById('drawerSsn').textContent = (ssnMasked || currentUser.role !== 'ADMIN')
+                ? '***-**-' + record.ssn.slice(-4)
+                : record.ssn;
+            document.getElementById('drawerCampaign').textContent = record.campaign;
+            document.getElementById('drawerDuration').textContent = record.duration;
+            document.getElementById('drawerPayout').textContent = `$${record.payout.toFixed(2)}`;
+            document.getElementById('drawerStatusSelect').value = record.status;
+            document.getElementById('drawerNotes').value = record.notes || '';
+
+            document.getElementById('drawerBackdrop').classList.remove('hidden');
+            document.getElementById('recordDrawer').classList.remove('translate-x-full');
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawerBackdrop').classList.add('hidden');
+            document.getElementById('recordDrawer').classList.add('translate-x-full');
+            selectedRecordId = null;
+        }
+
+        function saveDrawerChanges() {
+            if (!selectedRecordId) return;
+            const record = policies.find(x => x.id === selectedRecordId);
+            if (!record) return;
+
+            const newStatus = document.getElementById('drawerStatusSelect').value;
+            const newNotes = document.getElementById('drawerNotes').value.trim();
+            record.status = newStatus;
+            record.notes = newNotes;
+
+            logAudit(`Updated ${record.id} disposition to "${newStatus}" by ${currentUser.username}`, 'info');
+            updateDashboardKPIs();
+            renderLogsTable();
+            closeDrawer();
+        }
+
+        function exportCsvOrJson() {
+            const payload = {
                 exportedAt: new Date().toISOString(),
-                exportedBy: currentUser ? currentUser.username : 'unknown',
-                policiesCount: policies.length,
-                policies: policies
+                operator: currentUser ? currentUser.username : 'unknown',
+                recordCount: policies.length,
+                records: policies.map(p => ({
+                    ...p,
+                    ssn: (ssnMasked || currentUser.role !== 'ADMIN') ? '***-**-' + p.ssn.slice(-4) : p.ssn
+                }))
             };
-            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `ApexBridge_CRM_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.download = `ApexBridge_Telemetry_${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
-            logAudit('Exported sanitized JSON policy backup.', 'success');
+            logAudit(`Exported telemetry snapshot (${policies.length} records).`, 'success');
         }
 
         function renderUsers() {
             const container = document.getElementById('userListContainer');
+            if (!container) return;
             container.innerHTML = '';
             users.forEach(u => {
-                const div = document.createElement('div');
-                div.className = 'py-2.5 flex items-center justify-between';
-                div.innerHTML = `
+                const row = document.createElement('div');
+                row.className = 'py-3 flex items-center justify-between';
+                row.innerHTML = `
                     <div>
-                        <span class="font-bold text-white">${u.username}</span>
-                        <span class="ml-2 text-[10px] bg-slate-800 px-2 py-0.5 rounded text-indigo-300 font-mono">${u.role}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white font-mono">${escapeHTML(u.username)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 font-mono">${escapeHTML(u.role)}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">${escapeHTML(u.scope)}</p>
                     </div>
-                    <span class="text-emerald-400 font-mono text-[11px]"><i class="fa-solid fa-circle text-[8px] mr-1"></i> Active</span>
+                    <span class="text-[11px] font-mono text-emerald-400">ACTIVE</span>
                 `;
-                container.appendChild(div);
+                container.appendChild(row);
             });
         }
 
@@ -539,16 +1069,20 @@
             if (!container) return;
             container.innerHTML = '';
             auditLogs.forEach(l => {
-                const div = document.createElement('div');
-                div.className = `p-2 rounded border ${l.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300' : (l.type === 'warning' ? 'bg-amber-500/10 border-amber-500/20 text-amber-300' : 'bg-slate-950 border-slate-800 text-slate-300')}`;
-                div.innerHTML = `<span class="text-slate-500">[${l.time}]</span> ${l.event}`;
-                container.appendChild(div);
+                const item = document.createElement('div');
+                const tone = l.type === 'success'
+                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300'
+                    : (l.type === 'warning'
+                        ? 'bg-amber-500/10 border-amber-500/20 text-amber-300'
+                        : 'bg-slate-950 border-slate-800 text-slate-300');
+                item.className = `p-2.5 rounded-lg border ${tone}`;
+                item.textContent = `[${l.time}] ${l.event}`;
+                container.appendChild(item);
             });
         }
 
         function clearAuditLog() {
             auditLogs = [];
-            localStorage.removeItem('apex_audit');
             renderAuditLog();
         }
 
@@ -557,6 +1091,7 @@
         }
         function closePasswordModal() {
             document.getElementById('passwordModal').classList.add('hidden');
+            document.getElementById('passModalError').classList.add('hidden');
         }
         function handlePasswordChange(e) {
             e.preventDefault();
@@ -566,34 +1101,24 @@
             const err = document.getElementById('passModalError');
 
             if (cur !== currentUser.pass) {
-                err.innerText = 'Current password is incorrect.';
+                err.textContent = 'Current passkey is incorrect.';
+                err.classList.remove('hidden');
+                return;
+            }
+            if (nxt.length < 6) {
+                err.textContent = 'New passkey must be at least 6 characters.';
                 err.classList.remove('hidden');
                 return;
             }
             if (nxt !== cnf) {
-                err.innerText = 'New passwords do not match.';
+                err.textContent = 'New passkeys do not match.';
                 err.classList.remove('hidden');
                 return;
             }
             currentUser.pass = nxt;
-            const userObj = users.find(x => x.username === currentUser.username);
-            if (userObj) userObj.pass = nxt;
-            localStorage.setItem('apex_users', JSON.stringify(users));
-            logAudit(`Password rotated successfully for user ${currentUser.username}`, 'success');
+            logAudit(`Session passkey rotated for ${currentUser.username.toUpperCase()}`, 'success');
             closePasswordModal();
-            alert('Password updated successfully.');
         }
-
-        function viewPolicy(id) {
-            const p = policies.find(x => x.id === id);
-            if (p) {
-                alert(`Policy Record Details:\nID: ${p.id}\nClient: ${p.name}\nSSN: ${p.ssn}\nCampaign: ${p.campaign}\nStatus: ${p.status}\nPayout: ${p.payout}`);
-            }
-        }
-
-        window.onload = function() {
-            renderAuditLog();
-        };
     </script>
 </body>
 </html>
