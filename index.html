@@ -81,7 +81,6 @@
 
     <!-- Left Navigation Rail -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
-        <!-- Brand Header -->
         <div class="h-14 px-4 border-b border-slate-800 flex items-center justify-between">
             <div class="flex items-center space-x-2.5">
                 <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow shadow-indigo-600/30">
@@ -99,7 +98,6 @@
             </button>
         </div>
 
-        <!-- Navigation Links -->
         <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto text-xs font-medium">
             <div class="px-2 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-500">Overview</div>
             <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-indigo-600/15 text-indigo-300 border border-indigo-500/20 transition">
@@ -155,7 +153,6 @@
 
     <!-- Main Content Shell -->
     <div class="flex-1 flex flex-col min-w-0">
-        <!-- Top Control Bar -->
         <header class="h-14 bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20">
             <div class="flex items-center gap-3">
                 <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-300 hover:text-white p-1.5 rounded-lg bg-slate-800">
@@ -181,12 +178,10 @@
             </div>
         </header>
 
-        <!-- Dynamic Workspace -->
         <main class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6">
 
-            <!-- VIEW 1: LIVE DASHBOARD (3 Separated Sections Overview) -->
+            <!-- VIEW 1: LIVE DASHBOARD -->
             <section id="view-dashboard" class="space-y-6">
-                <!-- 3 Separated Sheet Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                     <!-- Section 1: ACA Daily -->
                     <div onclick="openSheetSection('aca_daily')" class="bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded-xl p-5 cursor-pointer transition space-y-4">
@@ -246,7 +241,7 @@
                         </div>
                         <div class="flex items-baseline justify-between">
                             <div>
-                                <h3 id="count-cpa" class="text-3xl font-bold font-mono text-white">4</h3>
+                                <h3 id="count-cpa" class="text-3xl font-bold font-mono text-white">20</h3>
                                 <p class="text-[11px] text-slate-400 mt-1">Unique CPA Records</p>
                             </div>
                             <span class="text-xs text-indigo-400 font-medium flex items-center gap-1">Open Sheet <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
@@ -266,7 +261,7 @@
                                 <h3 class="text-sm font-bold text-white">Hourly Call & Transfer Velocity</h3>
                                 <p class="text-xs text-slate-400">Live routing telemetry across EST operating hours (09:00 – 18:00)</p>
                             </div>
-                            <span class="text-[11px] font-mono text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded">UNIQUE RECORDS: 241</span>
+                            <span id="dashboardTotalBadge" class="text-[11px] font-mono text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded">UNIQUE RECORDS: 257</span>
                         </div>
                         <div id="velocityChart" class="h-44 flex items-end justify-between gap-2 pt-4 px-1 border-b border-slate-800"></div>
                         <div class="flex justify-between text-[10px] font-mono text-slate-500 pt-2 px-1">
@@ -283,7 +278,7 @@
                             <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
                                 <div>
                                     <p class="font-semibold text-white">1. ACA Daily</p>
-                                    <p class="text-[11px] text-slate-400">82 unique records</p>
+                                    <p id="summary-aca_daily" class="text-[11px] text-slate-400">82 unique records</p>
                                 </div>
                                 <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono text-[11px] font-semibold">PAID</span>
                             </div>
@@ -291,7 +286,7 @@
                             <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
                                 <div>
                                     <p class="font-semibold text-white">2. Operational</p>
-                                    <p class="text-[11px] text-slate-400">155 unique records</p>
+                                    <p id="summary-operational" class="text-[11px] text-slate-400">155 unique records</p>
                                 </div>
                                 <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20 font-mono text-[11px] font-semibold">PARTIAL: 550$</span>
                             </div>
@@ -299,7 +294,7 @@
                             <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
                                 <div>
                                     <p class="font-semibold text-white">3. CPA</p>
-                                    <p class="text-[11px] text-slate-400">4 unique records</p>
+                                    <p id="summary-cpa" class="text-[11px] text-slate-400">20 unique records</p>
                                 </div>
                                 <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 font-mono text-[11px] font-semibold">NIL</span>
                             </div>
@@ -308,20 +303,22 @@
                 </div>
             </section>
 
-            <!-- VIEW 2: SEPARATED SHEET RECORDS VIEW (No Payouts Shown) -->
+            <!-- VIEW 2: SEPARATED SHEET RECORDS VIEW (CSV Import + CSV Export, No Payouts) -->
             <section id="view-logs" class="hidden space-y-4">
-                <!-- Section Switcher & Status Banner -->
-                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+                <!-- Import Notification Toast -->
+                <div id="importAlert" class="hidden rounded-xl p-3.5 text-xs flex items-center justify-between border"></div>
+
+                <!-- Section Switcher & CSV Action Toolbar -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="openSheetSection('aca_daily')" id="chip-aca_daily" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">ACA Daily (82)</button>
                         <button onclick="openSheetSection('operational')" id="chip-operational" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Operational (155)</button>
-                        <button onclick="openSheetSection('cpa')" id="chip-cpa" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">CPA (4)</button>
+                        <button onclick="openSheetSection('cpa')" id="chip-cpa" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">CPA (20)</button>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <!-- Active Section Settlement Pill -->
                         <div id="sectionSettlementPill" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                            STATUS: PAID
+                            PAID
                         </div>
 
                         <select id="statusFilter" onchange="renderLogsTable()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500">
@@ -332,7 +329,7 @@
                             <option value="Duplicate">Duplicate</option>
                         </select>
 
-                        <div class="relative flex-1 sm:w-52">
+                        <div class="relative flex-1 sm:w-48">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
                             <input type="text" id="logSearchInput" oninput="renderLogsTable()" placeholder="Search ID, caller, name..." class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
                         </div>
@@ -341,8 +338,15 @@
                             <i id="ssnEyeIcon" class="fa-solid fa-eye-slash text-amber-400"></i> <span id="ssnToggleLabel">Mask SSN</span>
                         </button>
 
-                        <button onclick="exportSectionJson()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-file-export text-indigo-400"></i> Export Sheet
+                        <!-- Hidden File Input + Import CSV Button -->
+                        <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden" onchange="handleCsvImport(event)">
+                        <button id="importCsvBtn" onclick="triggerCsvImport()" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/30 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-import"></i> Import CSV
+                        </button>
+
+                        <!-- Direct CSV Export Button -->
+                        <button onclick="exportSectionCsv()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-csv"></i> Export CSV
                         </button>
                     </div>
                 </div>
@@ -362,14 +366,12 @@
                                     <th class="p-3 text-right">Disposition</th>
                                 </tr>
                             </thead>
-                            <tbody id="logsTableBody" class="divide-y divide-slate-800/80 text-xs text-slate-300">
-                                <!-- Populated safely via DOM -->
-                            </tbody>
+                            <tbody id="logsTableBody" class="divide-y divide-slate-800/80 text-xs text-slate-300"></tbody>
                         </table>
                     </div>
                     <div class="bg-slate-950 px-4 py-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
                         <span id="logsCountLabel" class="font-mono">Showing 82 unique records</span>
-                        <span class="text-[11px] text-slate-500">Click any row to inspect record details</span>
+                        <span class="text-[11px] text-slate-500">Click any row to inspect • Import/Export CSV syncs directly with Google Sheets & Excel</span>
                     </div>
                 </div>
             </section>
@@ -392,7 +394,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
                         <p class="text-xs text-slate-400">ACA Daily Sent Calls</p>
-                        <h4 class="text-2xl font-bold font-mono text-white mt-1">82</h4>
+                        <h4 id="pubAcaCount" class="text-2xl font-bold font-mono text-white mt-1">82</h4>
                         <span class="text-[11px] text-emerald-400 font-mono mt-1 block">Zero Duplicates</span>
                     </div>
                     <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
@@ -436,13 +438,13 @@
         </main>
     </div>
 
-    <!-- Slide-Over Record Inspector Drawer (No Payouts Shown) -->
+    <!-- Slide-Over Record Inspector Drawer -->
     <div id="drawerBackdrop" onclick="closeDrawer()" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-40"></div>
     <aside id="recordDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 ease-in-out flex flex-col">
         <div class="h-14 px-5 border-b border-slate-800 flex items-center justify-between">
             <div>
                 <span class="text-[10px] font-mono text-indigo-400 uppercase tracking-wider block">Record Telemetry</span>
-                <h3 id="drawerRecordId" class="text-sm font-bold font-mono text-white">ACA-001</h3>
+                <h3 id="drawerRecordId" class="text-sm font-bold font-mono text-white">ACA-D-001</h3>
             </div>
             <button onclick="closeDrawer()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">
                 <i class="fa-solid fa-xmark"></i>
@@ -547,7 +549,7 @@
         let sessionTimeout = null;
 
         const users = [
-            { username: 'atif', role: 'ADMIN', pass: 'Nopassword6@1', scope: 'Full Telemetry, SSN Unmask, Governance' },
+            { username: 'atif', role: 'ADMIN', pass: 'Nopassword6@1', scope: 'Full Telemetry, SSN Unmask, CSV Import/Export' },
             { username: 'nick', role: 'CLIENT', pass: 'jjn123', scope: 'JJN Protection Sheets, Masked PII' },
             { username: 'wallst', role: 'PUBLISHER', pass: 'wallst123', scope: 'WallSt DFS Publisher Portal Only' }
         ];
@@ -574,10 +576,9 @@
         };
 
         let auditLogs = [
-            { time: new Date().toLocaleTimeString(), event: 'ApexBridge OS initialized with 3 separated sheets (ACA Daily, Operational, CPA) and zero duplicates.', type: 'info' }
+            { time: new Date().toLocaleTimeString(), event: 'ApexBridge OS initialized with 3 separated sheets (ACA Daily, Operational, CPA) & CSV Import/Export.', type: 'info' }
         ];
 
-        // Deduplicated, strictly separated dataset (zero payout fields)
         let policies = buildDeduplicatedDataset();
 
         function buildDeduplicatedDataset() {
@@ -600,8 +601,8 @@
                     section: 'aca_daily',
                     sectionLabel: 'ACA Daily',
                     name: 'ACA Daily Transfer #' + i,
-                    phone: `+1 (${area}) 555-${String(2000 + i).slice(-4)}`,
-                    ssn: '312-44-' + String(2000 + i).slice(-4),
+                    phone: `+1 (${area}) 555-${String(2000 + i).padStart(4, '0')}`,
+                    ssn: '312-44-' + String(2000 + i).padStart(4, '0'),
                     duration: `${1 + (i % 5)}m ${String((i * 17) % 60).padStart(2, '0')}s`,
                     status: i % 6 === 0 ? 'Pending QC' : 'Billable',
                     notes: 'ACA Daily verified live transfer.'
@@ -617,27 +618,37 @@
                     section: 'operational',
                     sectionLabel: 'Operational',
                     name: 'Policyholder #' + i + ' (JJN)',
-                    phone: `+1 (${area}) 555-${String(1000 + i).slice(-4)}`,
-                    ssn: '452-88-' + String(1000 + i).slice(-4),
+                    phone: `+1 (${area}) 555-${String(1000 + i).padStart(4, '0')}`,
+                    ssn: '452-88-' + String(1000 + i).padStart(4, '0'),
                     duration: `${2 + (i % 6)}m ${String((i * 13) % 60).padStart(2, '0')}s`,
                     status: statuses[i % statuses.length],
                     notes: 'JJN Protection operational live transfer.'
                 });
             }
 
-            // Section 3: CPA (4 unique records — NIL)
-            const cpaNames = ['Marcus Vance', 'Elena Rostova', 'Derrick Sterling', 'Samantha Reed'];
-            for (let i = 1; i <= 4; i++) {
+            // Section 3: CPA (20 unique records — NIL, zero duplicates)
+            const cpaEntries = [
+                'Marcus Vance', 'Elena Rostova', 'Derrick Sterling', 'Samantha Reed',
+                'Carlos Mendez', 'Priya Patel', 'Trevor Walsh', 'Hannah Brooks',
+                'Devon Price', 'Naomi Chen', 'Liam Gallagher', 'Tessa Morales',
+                'Jordan Hayes', 'Amara Okafor', 'Caleb Foster', 'Zoe Lindqvist',
+                'Gabriel Santos', 'Chloe Bennett', 'Aaron Mitchell', 'Maya Kapoor'
+            ];
+            const cpaAreas = ['602', '480', '702', '615'];
+            const cpaStatuses = ['Converted', 'Billable', 'Pending QC', 'Converted'];
+
+            for (let i = 1; i <= cpaEntries.length; i++) {
+                const area = cpaAreas[(i - 1) % cpaAreas.length];
                 addUnique({
                     id: 'CPA-' + String(i).padStart(3, '0'),
                     section: 'cpa',
                     sectionLabel: 'CPA',
-                    name: cpaNames[i - 1],
-                    phone: `+1 (305) 891-${String(4410 + i)}`,
-                    ssn: '781-23-' + String(3000 + i).slice(-4),
-                    duration: `06m ${14 + i}s`,
-                    status: 'Converted',
-                    notes: 'CPA queue record.'
+                    name: cpaEntries[i - 1],
+                    phone: `+1 (${area}) 555-${String(5000 + i).padStart(4, '0')}`,
+                    ssn: '781-23-' + String(5000 + i).padStart(4, '0'),
+                    duration: `${3 + (i % 5)}m ${String((i * 11) % 60).padStart(2, '0')}s`,
+                    status: cpaStatuses[(i - 1) % cpaStatuses.length],
+                    notes: 'CPA queue record (Settlement: NIL).'
                 });
             }
 
@@ -695,6 +706,7 @@
             const navOp = document.getElementById('nav-operational');
             const navCpa = document.getElementById('nav-cpa');
             const ssnBtn = document.getElementById('ssnToggleBtn');
+            const importBtn = document.getElementById('importCsvBtn');
 
             if (found.role === 'ADMIN') {
                 adminSection.classList.remove('hidden');
@@ -703,6 +715,7 @@
                 navOp.classList.remove('hidden');
                 navCpa.classList.remove('hidden');
                 ssnBtn.classList.remove('hidden');
+                importBtn.classList.remove('hidden');
                 navigate('dashboard');
             } else if (found.role === 'CLIENT') {
                 adminSection.classList.add('hidden');
@@ -712,6 +725,7 @@
                 navCpa.classList.remove('hidden');
                 ssnMasked = true;
                 ssnBtn.classList.add('hidden');
+                importBtn.classList.add('hidden');
                 navigate('dashboard');
             } else if (found.role === 'PUBLISHER') {
                 adminSection.classList.add('hidden');
@@ -738,9 +752,16 @@
             document.getElementById('count-operational').textContent = opCount;
             document.getElementById('count-cpa').textContent = cpaCount;
 
+            document.getElementById('summary-aca_daily').textContent = `${acaCount} unique records`;
+            document.getElementById('summary-operational').textContent = `${opCount} unique records`;
+            document.getElementById('summary-cpa').textContent = `${cpaCount} unique records`;
+
             document.getElementById('chip-aca_daily').textContent = `ACA Daily (${acaCount})`;
             document.getElementById('chip-operational').textContent = `Operational (${opCount})`;
             document.getElementById('chip-cpa').textContent = `CPA (${cpaCount})`;
+
+            document.getElementById('dashboardTotalBadge').textContent = `UNIQUE RECORDS: ${policies.length}`;
+            document.getElementById('pubAcaCount').textContent = acaCount;
         }
 
         function openSheetSection(sectionKey) {
@@ -749,6 +770,7 @@
                 return;
             }
             activeSheet = sectionKey;
+            document.getElementById('importAlert').classList.add('hidden');
             navigate('logs');
 
             ['aca_daily', 'operational', 'cpa'].forEach(key => {
@@ -924,7 +946,7 @@
                 tr.onclick = () => openDrawer(p.id);
 
                 const displaySsn = (ssnMasked || currentUser.role !== 'ADMIN')
-                    ? '***-**-' + p.ssn.slice(-4)
+                    ? '***-**-' + String(p.ssn).slice(-4)
                     : p.ssn;
 
                 tr.innerHTML = `
@@ -967,7 +989,7 @@
             document.getElementById('drawerName').textContent = record.name;
             document.getElementById('drawerPhone').textContent = record.phone;
             document.getElementById('drawerSsn').textContent = (ssnMasked || currentUser.role !== 'ADMIN')
-                ? '***-**-' + record.ssn.slice(-4)
+                ? '***-**-' + String(record.ssn).slice(-4)
                 : record.ssn;
             document.getElementById('drawerSection').textContent = record.sectionLabel;
             document.getElementById('drawerSettlement').textContent = sectionMeta[record.section].settlementLabel;
@@ -1000,30 +1022,178 @@
             closeDrawer();
         }
 
-        function exportSectionJson() {
-            const sectionRecords = policies.filter(p => p.section === activeSheet);
-            const payload = {
-                exportedAt: new Date().toISOString(),
-                section: sectionMeta[activeSheet].title,
-                settlementStatus: sectionMeta[activeSheet].settlementLabel,
-                uniqueRecordCount: sectionRecords.length,
-                records: sectionRecords.map(p => ({
-                    id: p.id,
-                    name: p.name,
-                    phone: p.phone,
-                    ssn: (ssnMasked || currentUser.role !== 'ADMIN') ? '***-**-' + p.ssn.slice(-4) : p.ssn,
-                    section: p.sectionLabel,
-                    duration: p.duration,
-                    status: p.status
-                }))
+        // --- TWO-WAY CSV IMPORT & EXPORT ENGINE ---
+
+        function triggerCsvImport() {
+            if (!currentUser || currentUser.role !== 'ADMIN') return;
+            const input = document.getElementById('csvFileInput');
+            input.value = '';
+            input.click();
+        }
+
+        function parseCsvLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function showImportBanner(message, isError = false) {
+            const box = document.getElementById('importAlert');
+            box.className = isError
+                ? 'rounded-xl p-3.5 text-xs flex items-center justify-between border bg-rose-500/10 border-rose-500/30 text-rose-300'
+                : 'rounded-xl p-3.5 text-xs flex items-center justify-between border bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+            box.innerHTML = '';
+            const span = document.createElement('span');
+            span.textContent = message;
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'ml-4 text-xs underline opacity-80 hover:opacity-100';
+            closeBtn.textContent = 'Dismiss';
+            closeBtn.onclick = () => box.classList.add('hidden');
+            box.appendChild(span);
+            box.appendChild(closeBtn);
+            box.classList.remove('hidden');
+        }
+
+        function handleCsvImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.name.toLowerCase().endsWith('.csv')) {
+                showImportBanner('Invalid file type. Please upload a .csv file exported from Google Sheets or Excel.', true);
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                showImportBanner('File exceeds 2MB safety limit.', true);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const rawText = e.target.result || '';
+                const lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0);
+                if (lines.length < 2) {
+                    showImportBanner('CSV file is empty or missing data rows.', true);
+                    return;
+                }
+
+                const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+                const idIdx = headers.findIndex(h => h.includes('id') && !h.includes('caller') && !h.includes('tax') && !h.includes('ssn'));
+                const nameIdx = headers.findIndex(h => h.includes('name') || h.includes('policyholder') || h.includes('lead'));
+                const phoneIdx = headers.findIndex(h => h.includes('caller') || h.includes('phone') || h.includes('ani') || h.includes('number'));
+                const ssnIdx = headers.findIndex(h => h.includes('ssn') || h.includes('tax'));
+                const durIdx = headers.findIndex(h => h.includes('dur') || h.includes('time') || h.includes('length'));
+                const statusIdx = headers.findIndex(h => h.includes('disp') || h.includes('status'));
+                const notesIdx = headers.findIndex(h => h.includes('note'));
+
+                if (nameIdx === -1 && phoneIdx === -1) {
+                    showImportBanner('Could not detect Name or Caller ID columns in CSV header.', true);
+                    return;
+                }
+
+                const existingIds = new Set(policies.map(p => p.id.toLowerCase()));
+                const existingPhones = new Set(policies.map(p => p.phone.replace(/\D/g, '')));
+
+                let addedCount = 0;
+                let skippedDuplicates = 0;
+                const prefixMap = { aca_daily: 'ACA-D-', operational: 'OP-', cpa: 'CPA-' };
+                const allowedStatuses = ['Converted', 'Billable', 'Pending QC', 'Duplicate'];
+
+                for (let r = 1; r < lines.length; r++) {
+                    const cols = parseCsvLine(lines[r]);
+                    if (cols.length === 0) continue;
+
+                    const rawName = nameIdx !== -1 && cols[nameIdx] ? cols[nameIdx] : `Imported Lead #${r}`;
+                    const rawPhone = phoneIdx !== -1 && cols[phoneIdx] ? cols[phoneIdx] : '';
+                    const cleanDigits = rawPhone.replace(/\D/g, '');
+
+                    let rawId = idIdx !== -1 && cols[idIdx] ? cols[idIdx] : '';
+                    if (!rawId) {
+                        const nextNum = policies.filter(p => p.section === activeSheet).length + addedCount + 1;
+                        rawId = prefixMap[activeSheet] + String(nextNum).padStart(3, '0');
+                    }
+
+                    if (existingIds.has(rawId.toLowerCase()) || (cleanDigits.length >= 7 && existingPhones.has(cleanDigits))) {
+                        skippedDuplicates++;
+                        continue;
+                    }
+
+                    const rawSsn = ssnIdx !== -1 && cols[ssnIdx] ? cols[ssnIdx] : '***-**-0000';
+                    const rawDur = durIdx !== -1 && cols[durIdx] ? cols[durIdx] : '03m 00s';
+                    const rawStatus = statusIdx !== -1 && allowedStatuses.includes(cols[statusIdx]) ? cols[statusIdx] : 'Billable';
+                    const rawNotes = notesIdx !== -1 && cols[notesIdx] ? cols[notesIdx] : `Imported via CSV into ${sectionMeta[activeSheet].title}.`;
+
+                    policies.push({
+                        id: rawId.slice(0, 32),
+                        section: activeSheet,
+                        sectionLabel: sectionMeta[activeSheet].title,
+                        name: rawName.slice(0, 80),
+                        phone: rawPhone ? rawPhone.slice(0, 32) : 'N/A',
+                        ssn: rawSsn.slice(0, 20),
+                        duration: rawDur.slice(0, 20),
+                        status: rawStatus,
+                        notes: rawNotes.slice(0, 200)
+                    });
+
+                    existingIds.add(rawId.toLowerCase());
+                    if (cleanDigits.length >= 7) existingPhones.add(cleanDigits);
+                    addedCount++;
+                }
+
+                updateSectionCounts();
+                renderLogsTable();
+                logAudit(`CSV Import into ${sectionMeta[activeSheet].title}: +${addedCount} added, ${skippedDuplicates} duplicates skipped.`, 'success');
+                showImportBanner(`Imported ${addedCount} unique record(s) into ${sectionMeta[activeSheet].title}${skippedDuplicates > 0 ? ` (${skippedDuplicates} duplicate row(s) automatically skipped)` : ''}.`);
             };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            reader.readAsText(file);
+        }
+
+        function exportSectionCsv() {
+            const sectionRecords = policies.filter(p => p.section === activeSheet);
+            const headers = ['Record ID', 'Policyholder Name', 'Caller ID', 'SSN / Tax ID', 'Sheet Section', 'Duration', 'Disposition', 'Settlement Status', 'Notes'];
+
+            const rows = sectionRecords.map(p => {
+                const safeSsn = (ssnMasked || currentUser.role !== 'ADMIN') ? '***-**-' + String(p.ssn).slice(-4) : p.ssn;
+                const settlement = sectionMeta[activeSheet].settlementLabel;
+                return [
+                    `"${String(p.id).replace(/"/g, '""')}"`,
+                    `"${String(p.name || '').replace(/"/g, '""')}"`,
+                    `"${String(p.phone || '').replace(/"/g, '""')}"`,
+                    `"${String(safeSsn).replace(/"/g, '""')}"`,
+                    `"${String(p.sectionLabel).replace(/"/g, '""')}"`,
+                    `"${String(p.duration).replace(/"/g, '""')}"`,
+                    `"${String(p.status).replace(/"/g, '""')}"`,
+                    `"${settlement}"`,
+                    `"${String(p.notes || '').replace(/"/g, '""')}"`
+                ].join(',');
+            });
+
+            const csvContent = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `ApexBridge_${activeSheet}_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `ApexBridge_${activeSheet}_${new Date().toISOString().slice(0, 10)}.csv`;
             a.click();
-            logAudit(`Exported ${sectionMeta[activeSheet].title} sheet (${sectionRecords.length} unique records).`, 'success');
+            URL.revokeObjectURL(url);
+            logAudit(`Exported ${sectionMeta[activeSheet].title} CSV (${sectionRecords.length} records).`, 'success');
         }
 
         function renderUsers() {
