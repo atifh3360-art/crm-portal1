@@ -79,7 +79,7 @@
     <!-- Mobile Sidebar Backdrop -->
     <div id="mobileBackdrop" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-30 lg:hidden"></div>
 
-    <!-- Left Navigation Rail (TrackDrive / Ringba Style) -->
+    <!-- Left Navigation Rail -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
         <!-- Brand Header -->
         <div class="h-14 px-4 border-b border-slate-800 flex items-center justify-between">
@@ -101,18 +101,26 @@
 
         <!-- Navigation Links -->
         <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto text-xs font-medium">
-            <div class="px-2 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-500">Operations</div>
+            <div class="px-2 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-500">Overview</div>
             <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-indigo-600/15 text-indigo-300 border border-indigo-500/20 transition">
                 <span class="flex items-center gap-2.5"><i class="fa-solid fa-chart-line w-4 text-center"></i> Live Dashboard</span>
             </button>
-            <button onclick="navigate('logs')" id="nav-logs" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
-                <span class="flex items-center gap-2.5"><i class="fa-solid fa-headset w-4 text-center"></i> Call & Lead Logs</span>
-                <span id="navBadgeTotal" class="text-[10px] font-mono bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">241</span>
+
+            <div class="px-2 pt-3 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-500">Separated Sheets</div>
+            <button onclick="openSheetSection('aca_daily')" id="nav-aca_daily" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-bolt w-4 text-center text-emerald-400"></i> ACA Daily</span>
+                <span class="text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded">PAID</span>
             </button>
-            <button onclick="navigate('campaigns')" id="nav-campaigns" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
-                <span class="flex items-center gap-2.5"><i class="fa-solid fa-route w-4 text-center"></i> Campaigns & Buyers</span>
-                <span class="text-[10px] font-mono bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">3</span>
+            <button onclick="openSheetSection('operational')" id="nav-operational" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-headset w-4 text-center text-amber-400"></i> Operational</span>
+                <span class="text-[10px] font-mono bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded">$550</span>
             </button>
+            <button onclick="openSheetSection('cpa')" id="nav-cpa" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-layer-group w-4 text-center text-slate-400"></i> CPA</span>
+                <span class="text-[10px] font-mono bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">NIL</span>
+            </button>
+
+            <div class="px-2 pt-3 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-500">Sources</div>
             <button onclick="navigate('publishers')" id="nav-publishers" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
                 <span class="flex items-center gap-2.5"><i class="fa-solid fa-tower-broadcast w-4 text-center"></i> Publishers & Sources</span>
             </button>
@@ -155,20 +163,18 @@
                 </button>
                 <div>
                     <h2 id="pageTitle" class="text-sm font-bold text-white">Live Operations Dashboard</h2>
-                    <p id="pageSubtitle" class="text-[11px] text-slate-400 hidden sm:block">JJN Protection & WallSt DFS Real-Time Telemetry</p>
+                    <p id="pageSubtitle" class="text-[11px] text-slate-400 hidden sm:block">Separated Sheet Architecture • ACA Daily, Operational & CPA</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2.5">
-                <!-- Date Range Selector -->
-                <select id="dateRangeSelect" onchange="handleDateFilter()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500">
+                <select id="dateRangeSelect" onchange="renderLogsTable()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500">
                     <option value="all">All Active Cycles</option>
                     <option value="today">Today (Live)</option>
                     <option value="7d">Last 7 Days</option>
                     <option value="30d">Current Billing Month</option>
                 </select>
 
-                <!-- Session Countdown -->
                 <div class="hidden md:flex items-center text-[11px] font-mono text-slate-400 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
                     <i class="fa-regular fa-clock mr-1.5 text-indigo-400"></i><span id="sessionCountdown">14:59</span>
                 </div>
@@ -178,140 +184,155 @@
         <!-- Dynamic Workspace -->
         <main class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6">
 
-            <!-- VIEW 1: LIVE DASHBOARD -->
+            <!-- VIEW 1: LIVE DASHBOARD (3 Separated Sections Overview) -->
             <section id="view-dashboard" class="space-y-6">
-                <!-- Top KPI Ribbon -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                        <div class="flex items-center justify-between text-xs text-slate-400">
-                            <span>Total Routed Calls / Leads</span>
-                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono text-[10px]">+12.4%</span>
+                <!-- 3 Separated Sheet Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Section 1: ACA Daily -->
+                    <div onclick="openSheetSection('aca_daily')" class="bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded-xl p-5 cursor-pointer transition space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> ACA Daily
+                            </span>
+                            <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-[11px] font-semibold">
+                                PAID
+                            </span>
                         </div>
-                        <div class="mt-2 flex items-baseline justify-between">
-                            <h3 id="kpiTotalCalls" class="text-2xl font-bold font-mono text-white">241</h3>
-                            <span class="text-[11px] text-slate-500 font-mono">100% Synced</span>
+                        <div class="flex items-baseline justify-between">
+                            <div>
+                                <h3 id="count-aca_daily" class="text-3xl font-bold font-mono text-white">82</h3>
+                                <p class="text-[11px] text-slate-400 mt-1">Unique Verified Records</p>
+                            </div>
+                            <span class="text-xs text-indigo-400 font-medium flex items-center gap-1">Open Sheet <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
                         </div>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                        <div class="flex items-center justify-between text-xs text-slate-400">
-                            <span>Billable / Converted</span>
-                            <span class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-mono text-[10px]" id="kpiConvRate">88.8% CR</span>
-                        </div>
-                        <div class="mt-2 flex items-baseline justify-between">
-                            <h3 id="kpiConverted" class="text-2xl font-bold font-mono text-white">214</h3>
-                            <span class="text-[11px] text-slate-500 font-mono">Qualified Transfers</span>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                        <div class="flex items-center justify-between text-xs text-slate-400">
-                            <span>Gross Buyer Revenue</span>
-                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono text-[10px]">JJN / ACA</span>
-                        </div>
-                        <div class="mt-2 flex items-baseline justify-between">
-                            <h3 id="kpiGrossRev" class="text-2xl font-bold font-mono text-emerald-400">$9,015.00</h3>
-                            <span class="text-[11px] text-slate-500 font-mono">Verified</span>
+                        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono">
+                            <span class="text-slate-400">Settlement Status:</span>
+                            <span class="text-emerald-400 font-semibold">PAID (Amount Hidden)</span>
                         </div>
                     </div>
 
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                        <div class="flex items-center justify-between text-xs text-slate-400">
-                            <span>Net Operational Margin</span>
-                            <span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono text-[10px]">EST. NET</span>
+                    <!-- Section 2: Operational -->
+                    <div onclick="openSheetSection('operational')" class="bg-slate-900 border border-slate-800 hover:border-amber-500/40 rounded-xl p-5 cursor-pointer transition space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Operational
+                            </span>
+                            <span class="px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[11px] font-semibold">
+                                PARTIALLY PAID
+                            </span>
                         </div>
-                        <div class="mt-2 flex items-baseline justify-between">
-                            <h3 id="kpiNetMargin" class="text-2xl font-bold font-mono text-white">$4,280.00</h3>
-                            <span class="text-[11px] text-slate-500 font-mono">After Pub Payout</span>
+                        <div class="flex items-baseline justify-between">
+                            <div>
+                                <h3 id="count-operational" class="text-3xl font-bold font-mono text-white">155</h3>
+                                <p class="text-[11px] text-slate-400 mt-1">Unique JJN Protection Records</p>
+                            </div>
+                            <span class="text-xs text-indigo-400 font-medium flex items-center gap-1">Open Sheet <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+                        </div>
+                        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono">
+                            <span class="text-slate-400">Partial Payment:</span>
+                            <span class="text-amber-300 font-semibold">550$</span>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: CPA -->
+                    <div onclick="openSheetSection('cpa')" class="bg-slate-900 border border-slate-800 hover:border-slate-600 rounded-xl p-5 cursor-pointer transition space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> CPA
+                            </span>
+                            <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700 font-mono text-[11px] font-semibold">
+                                NIL
+                            </span>
+                        </div>
+                        <div class="flex items-baseline justify-between">
+                            <div>
+                                <h3 id="count-cpa" class="text-3xl font-bold font-mono text-white">4</h3>
+                                <p class="text-[11px] text-slate-400 mt-1">Unique CPA Records</p>
+                            </div>
+                            <span class="text-xs text-indigo-400 font-medium flex items-center gap-1">Open Sheet <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+                        </div>
+                        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono">
+                            <span class="text-slate-400">Settlement Status:</span>
+                            <span class="text-slate-400 font-semibold">NIL</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Traffic Velocity & Campaign Health Split -->
+                <!-- Traffic Velocity & Isolation Summary -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Hourly Routing Velocity Chart -->
                     <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
                         <div class="flex items-center justify-between mb-4">
                             <div>
                                 <h3 class="text-sm font-bold text-white">Hourly Call & Transfer Velocity</h3>
-                                <p class="text-xs text-slate-400">Live transfer distribution across EST operating hours (09:00 – 18:00)</p>
+                                <p class="text-xs text-slate-400">Live routing telemetry across EST operating hours (09:00 – 18:00)</p>
                             </div>
-                            <span class="text-[11px] font-mono text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded">AVG DUR: 04m 18s</span>
+                            <span class="text-[11px] font-mono text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded">UNIQUE RECORDS: 241</span>
                         </div>
-                        <div id="velocityChart" class="h-44 flex items-end justify-between gap-2 pt-4 px-1 border-b border-slate-800">
-                            <!-- Bars injected via JS -->
-                        </div>
+                        <div id="velocityChart" class="h-44 flex items-end justify-between gap-2 pt-4 px-1 border-b border-slate-800"></div>
                         <div class="flex justify-between text-[10px] font-mono text-slate-500 pt-2 px-1">
                             <span>09:00</span><span>10:00</span><span>11:00</span><span>12:00</span><span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span><span>17:00</span><span>18:00</span>
                         </div>
                     </div>
 
-                    <!-- Campaign Cap Utilization -->
                     <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
                         <div>
-                            <h3 class="text-sm font-bold text-white">Active Campaign Caps</h3>
-                            <p class="text-xs text-slate-400">Daily buyer concurrency & sheet quotas</p>
+                            <h3 class="text-sm font-bold text-white">Sheet Ledger Summary</h3>
+                            <p class="text-xs text-slate-400">Strict per-section settlement tracking</p>
                         </div>
-                        <div class="space-y-4 text-xs">
-                            <div class="space-y-1.5">
-                                <div class="flex justify-between">
-                                    <span class="font-medium text-slate-200">Operational / Commissions</span>
-                                    <span class="font-mono text-indigo-400">155 / 200</span>
+                        <div class="space-y-3 text-xs">
+                            <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
+                                <div>
+                                    <p class="font-semibold text-white">1. ACA Daily</p>
+                                    <p class="text-[11px] text-slate-400">82 unique records</p>
                                 </div>
-                                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
-                                    <div class="bg-indigo-500 h-full rounded-full" style="width: 77.5%"></div>
-                                </div>
-                                <p class="text-[11px] text-slate-500">Buyer: JJN Protection • CPA $45.00</p>
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono text-[11px] font-semibold">PAID</span>
                             </div>
 
-                            <div class="space-y-1.5">
-                                <div class="flex justify-between">
-                                    <span class="font-medium text-slate-200">Posting 20$ Daily</span>
-                                    <span class="font-mono text-emerald-400">82 / 100</span>
+                            <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
+                                <div>
+                                    <p class="font-semibold text-white">2. Operational</p>
+                                    <p class="text-[11px] text-slate-400">155 unique records</p>
                                 </div>
-                                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
-                                    <div class="bg-emerald-500 h-full rounded-full" style="width: 82%"></div>
-                                </div>
-                                <p class="text-[11px] text-slate-500">Buyer: Auto Call Buying • CPA $20.00</p>
+                                <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20 font-mono text-[11px] font-semibold">PARTIAL: 550$</span>
                             </div>
 
-                            <div class="space-y-1.5">
-                                <div class="flex justify-between">
-                                    <span class="font-medium text-slate-200">ACA CPA 40$+ VoIP Daily</span>
-                                    <span class="font-mono text-amber-400">4 / 25</span>
+                            <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
+                                <div>
+                                    <p class="font-semibold text-white">3. CPA</p>
+                                    <p class="text-[11px] text-slate-400">4 unique records</p>
                                 </div>
-                                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
-                                    <div class="bg-amber-500 h-full rounded-full" style="width: 16%"></div>
-                                </div>
-                                <p class="text-[11px] text-slate-500">Buyer: ACA Direct • CPA $100.00</p>
+                                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 font-mono text-[11px] font-semibold">NIL</span>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- VIEW 2: CALL & LEAD LOGS -->
+            <!-- VIEW 2: SEPARATED SHEET RECORDS VIEW (No Payouts Shown) -->
             <section id="view-logs" class="hidden space-y-4">
-                <!-- Filter & Action Toolbar -->
+                <!-- Section Switcher & Status Banner -->
                 <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="setSheetFilter('all')" id="chip-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">All Logs (241)</button>
-                        <button onclick="setSheetFilter('operational')" id="chip-operational" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Operational (155)</button>
-                        <button onclick="setSheetFilter('posting')" id="chip-posting" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Posting 20$ (82)</button>
-                        <button onclick="setSheetFilter('aca')" id="chip-aca" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">ACA CPA/VoIP (4)</button>
+                        <button onclick="openSheetSection('aca_daily')" id="chip-aca_daily" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">ACA Daily (82)</button>
+                        <button onclick="openSheetSection('operational')" id="chip-operational" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Operational (155)</button>
+                        <button onclick="openSheetSection('cpa')" id="chip-cpa" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">CPA (4)</button>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
+                        <!-- Active Section Settlement Pill -->
+                        <div id="sectionSettlementPill" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            STATUS: PAID
+                        </div>
+
                         <select id="statusFilter" onchange="renderLogsTable()" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500">
                             <option value="all">All Dispositions</option>
                             <option value="Converted">Converted</option>
                             <option value="Billable">Billable</option>
                             <option value="Pending QC">Pending QC</option>
                             <option value="Duplicate">Duplicate</option>
-                            <option value="Clawback">Clawback</option>
                         </select>
 
-                        <div class="relative flex-1 sm:w-56">
+                        <div class="relative flex-1 sm:w-52">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
                             <input type="text" id="logSearchInput" oninput="renderLogsTable()" placeholder="Search ID, caller, name..." class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
                         </div>
@@ -320,85 +341,40 @@
                             <i id="ssnEyeIcon" class="fa-solid fa-eye-slash text-amber-400"></i> <span id="ssnToggleLabel">Mask SSN</span>
                         </button>
 
-                        <button onclick="exportCsvOrJson()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-file-export text-indigo-400"></i> Export
+                        <button onclick="exportSectionJson()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-export text-indigo-400"></i> Export Sheet
                         </button>
                     </div>
                 </div>
 
-                <!-- High-Density Telemetry Data Grid -->
+                <!-- High-Density Data Grid (Zero Payout Columns) -->
                 <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-950 border-b border-slate-800 text-[11px] font-mono font-semibold text-slate-400 uppercase tracking-wider">
-                                    <th class="p-3">Call / Record ID</th>
+                                    <th class="p-3">Record ID</th>
                                     <th class="p-3">Policyholder / Caller</th>
                                     <th class="p-3">Caller ID</th>
                                     <th class="p-3">SSN / Tax ID</th>
-                                    <th class="p-3">Campaign & Buyer</th>
+                                    <th class="p-3">Sheet Section</th>
                                     <th class="p-3">Duration</th>
-                                    <th class="p-3">Disposition</th>
-                                    <th class="p-3 text-right">Payout</th>
+                                    <th class="p-3 text-right">Disposition</th>
                                 </tr>
                             </thead>
                             <tbody id="logsTableBody" class="divide-y divide-slate-800/80 text-xs text-slate-300">
-                                <!-- Populated safely via DOM methods -->
+                                <!-- Populated safely via DOM -->
                             </tbody>
                         </table>
                     </div>
                     <div class="bg-slate-950 px-4 py-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-                        <span id="logsCountLabel" class="font-mono">Showing 241 records</span>
-                        <span class="text-[11px] text-slate-500">Click any row to open the Call & Policy Inspector</span>
+                        <span id="logsCountLabel" class="font-mono">Showing 82 unique records</span>
+                        <span class="text-[11px] text-slate-500">Click any row to inspect record details</span>
                     </div>
                 </div>
             </section>
 
-            <!-- VIEW 3: CAMPAIGNS & BUYERS -->
-            <section id="view-campaigns" class="hidden space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">CMP-101 • ACTIVE</span>
-                            <span class="text-xs font-mono text-emerald-400">$45.00 CPA</span>
-                        </div>
-                        <h3 class="text-base font-bold text-white">Health Insurance Live Transfer</h3>
-                        <p class="text-xs text-slate-400">Operational / Commissions Sheet • Buyer: JJN Protection (Nick)</p>
-                        <div class="pt-3 border-t border-slate-800 flex justify-between text-xs font-mono">
-                            <span class="text-slate-400">Records: <strong class="text-white">155</strong></span>
-                            <span class="text-slate-400">Buffer: <strong class="text-white">90s</strong></span>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">CMP-102 • ACTIVE</span>
-                            <span class="text-xs font-mono text-emerald-400">$20.00 CPA</span>
-                        </div>
-                        <h3 class="text-base font-bold text-white">Auto Insurance Call Buying</h3>
-                        <p class="text-xs text-slate-400">Posting 20$ Daily Sheet • Direct Warm Transfer Routing</p>
-                        <div class="pt-3 border-t border-slate-800 flex justify-between text-xs font-mono">
-                            <span class="text-slate-400">Records: <strong class="text-white">82</strong></span>
-                            <span class="text-slate-400">Buffer: <strong class="text-white">60s</strong></span>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">CMP-103 • PRIORITY</span>
-                            <span class="text-xs font-mono text-emerald-400">$100.00 CPA</span>
-                        </div>
-                        <h3 class="text-base font-bold text-white">ACA CPA 40$+ VoIP Daily 60$</h3>
-                        <p class="text-xs text-slate-400">High-Intent ACA Enrollment • Verified & Funded Queue</p>
-                        <div class="pt-3 border-t border-slate-800 flex justify-between text-xs font-mono">
-                            <span class="text-slate-400">Records: <strong class="text-white">4</strong></span>
-                            <span class="text-slate-400">Buffer: <strong class="text-white">120s</strong></span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- VIEW 4: PUBLISHERS & SOURCES (WallSt DFS Dedicated View) -->
+            <!-- VIEW 3: PUBLISHERS & SOURCES (No Payout Amounts Shown) -->
             <section id="view-publishers" class="hidden space-y-6">
                 <div class="bg-indigo-600/10 border border-indigo-500/20 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
@@ -407,7 +383,7 @@
                         </div>
                         <div>
                             <h3 class="text-sm font-bold text-white">WallSt DFS — Publisher Telemetry Portal</h3>
-                            <p class="text-xs text-slate-400">Aggregated traffic performance & settlement metrics (Buyer PII & SSNs isolated by RBAC)</p>
+                            <p class="text-xs text-slate-400">Traffic volume & verification status (Payout figures & client PII hidden)</p>
                         </div>
                     </div>
                     <span class="text-[11px] font-mono px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 self-start sm:self-center">PUB-ID: WALLST-01 • ACTIVE</span>
@@ -415,68 +391,24 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                        <p class="text-xs text-slate-400">Publisher Sent Calls (Posting 20$)</p>
+                        <p class="text-xs text-slate-400">ACA Daily Sent Calls</p>
                         <h4 class="text-2xl font-bold font-mono text-white mt-1">82</h4>
-                        <span class="text-[11px] text-emerald-400 font-mono mt-1 block">94.2% Connected</span>
+                        <span class="text-[11px] text-emerald-400 font-mono mt-1 block">Zero Duplicates</span>
                     </div>
                     <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                        <p class="text-xs text-slate-400">Approved Billable Conversions</p>
+                        <p class="text-xs text-slate-400">Verified Transfers</p>
                         <h4 class="text-2xl font-bold font-mono text-white mt-1">74</h4>
-                        <span class="text-[11px] text-indigo-400 font-mono mt-1 block">90.2% Conversion Rate</span>
+                        <span class="text-[11px] text-indigo-400 font-mono mt-1 block">90.2% Qualification</span>
                     </div>
                     <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-                        <p class="text-xs text-slate-400">Approved Publisher Payout</p>
-                        <h4 class="text-2xl font-bold font-mono text-emerald-400 mt-1">$1,480.00</h4>
-                        <span class="text-[11px] text-slate-400 font-mono mt-1 block">Net 7 Settlement</span>
+                        <p class="text-xs text-slate-400">ACA Daily Settlement</p>
+                        <h4 class="text-2xl font-bold font-mono text-emerald-400 mt-1">PAID</h4>
+                        <span class="text-[11px] text-slate-400 font-mono mt-1 block">Status Verified</span>
                     </div>
-                </div>
-
-                <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-                    <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-                        <h4 class="text-xs font-bold text-white uppercase tracking-wider font-mono">Daily Publisher Traffic Breakdown</h4>
-                    </div>
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead>
-                            <tr class="bg-slate-950 border-b border-slate-800 text-[11px] font-mono text-slate-400">
-                                <th class="p-3">Date</th>
-                                <th class="p-3">Sub-ID / Source</th>
-                                <th class="p-3">Calls Sent</th>
-                                <th class="p-3">Billable</th>
-                                <th class="p-3">Avg Duration</th>
-                                <th class="p-3 text-right">Earned Payout</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-800 text-slate-300 font-mono">
-                            <tr>
-                                <td class="p-3">2026-11-27</td>
-                                <td class="p-3 text-indigo-400">WST-ACA-01</td>
-                                <td class="p-3">28</td>
-                                <td class="p-3">25</td>
-                                <td class="p-3">04m 42s</td>
-                                <td class="p-3 text-right text-emerald-400">$500.00</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3">2026-11-26</td>
-                                <td class="p-3 text-indigo-400">WST-AUTO-02</td>
-                                <td class="p-3">31</td>
-                                <td class="p-3">28</td>
-                                <td class="p-3">03m 55s</td>
-                                <td class="p-3 text-right text-emerald-400">$560.00</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3">2026-11-25</td>
-                                <td class="p-3 text-indigo-400">WST-ACA-01</td>
-                                <td class="p-3">23</td>
-                                <td class="p-3">21</td>
-                                <td class="p-3">04m 19s</td>
-                                <td class="p-3 text-right text-emerald-400">$420.00</td>
-                            </tr>
-                        </tbody>
-                    </table>
                 </div>
             </section>
 
-            <!-- VIEW 5: SECURITY & AUDIT (Admin Only) -->
+            <!-- VIEW 4: SECURITY & AUDIT (Admin Only) -->
             <section id="view-security" class="hidden space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
@@ -504,13 +436,13 @@
         </main>
     </div>
 
-    <!-- Slide-Over Record Inspector Drawer -->
+    <!-- Slide-Over Record Inspector Drawer (No Payouts Shown) -->
     <div id="drawerBackdrop" onclick="closeDrawer()" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-40"></div>
     <aside id="recordDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 ease-in-out flex flex-col">
         <div class="h-14 px-5 border-b border-slate-800 flex items-center justify-between">
             <div>
-                <span class="text-[10px] font-mono text-indigo-400 uppercase tracking-wider block">Call & Policy Telemetry</span>
-                <h3 id="drawerRecordId" class="text-sm font-bold font-mono text-white">OP-001</h3>
+                <span class="text-[10px] font-mono text-indigo-400 uppercase tracking-wider block">Record Telemetry</span>
+                <h3 id="drawerRecordId" class="text-sm font-bold font-mono text-white">ACA-001</h3>
             </div>
             <button onclick="closeDrawer()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">
                 <i class="fa-solid fa-xmark"></i>
@@ -532,20 +464,19 @@
                     <span id="drawerSsn" class="font-mono text-amber-400"></span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-slate-400">Routed Campaign</span>
-                    <span id="drawerCampaign" class="text-indigo-300 font-medium"></span>
+                    <span class="text-slate-400">Sheet Section</span>
+                    <span id="drawerSection" class="text-indigo-300 font-medium"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Section Settlement</span>
+                    <span id="drawerSettlement" class="font-mono font-semibold text-emerald-400"></span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-slate-400">Call Duration</span>
                     <span id="drawerDuration" class="font-mono text-slate-200"></span>
                 </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-400">Approved Payout</span>
-                    <span id="drawerPayout" class="font-mono font-bold text-emerald-400"></span>
-                </div>
             </div>
 
-            <!-- Live Disposition Updater -->
             <div class="space-y-2">
                 <label class="block text-xs font-semibold text-slate-300">Update Disposition Status</label>
                 <select id="drawerStatusSelect" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
@@ -553,13 +484,12 @@
                     <option value="Billable">Billable</option>
                     <option value="Pending QC">Pending QC</option>
                     <option value="Duplicate">Duplicate</option>
-                    <option value="Clawback">Clawback</option>
                 </select>
             </div>
 
             <div class="space-y-2">
                 <label class="block text-xs font-semibold text-slate-300">QA / Verification Notes</label>
-                <textarea id="drawerNotes" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-indigo-500" placeholder="Add verification or buyer feedback notes..."></textarea>
+                <textarea id="drawerNotes" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-indigo-500" placeholder="Add verification notes..."></textarea>
             </div>
         </div>
 
@@ -599,7 +529,6 @@
 
     <!-- Application Core Script -->
     <script>
-        // Strict XSS Sanitizer
         function escapeHTML(str) {
             return String(str)
                 .replace(/&/g, '&amp;')
@@ -611,8 +540,7 @@
 
         let currentUser = null;
         let ssnMasked = true;
-        let activeSheetFilter = 'all';
-        let activeView = 'dashboard';
+        let activeSheet = 'aca_daily';
         let selectedRecordId = null;
         let loginAttempts = 0;
         let lockoutTimer = null;
@@ -624,61 +552,95 @@
             { username: 'wallst', role: 'PUBLISHER', pass: 'wallst123', scope: 'WallSt DFS Publisher Portal Only' }
         ];
 
+        const sectionMeta = {
+            aca_daily: {
+                title: 'ACA Daily',
+                subtitle: 'Separated Sheet • Status: PAID (Payouts Hidden)',
+                settlementLabel: 'PAID',
+                pillClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+            },
+            operational: {
+                title: 'Operational',
+                subtitle: 'Separated Sheet • Status: Partially Paid 550$',
+                settlementLabel: 'PARTIALLY PAID: 550$',
+                pillClass: 'bg-amber-500/10 text-amber-300 border-amber-500/20'
+            },
+            cpa: {
+                title: 'CPA',
+                subtitle: 'Separated Sheet • Status: NIL',
+                settlementLabel: 'NIL',
+                pillClass: 'bg-slate-800 text-slate-400 border-slate-700'
+            }
+        };
+
         let auditLogs = [
-            { time: new Date().toLocaleTimeString(), event: 'ApexBridge OS telemetry initialized with XSS escaping & RBAC.', type: 'info' }
+            { time: new Date().toLocaleTimeString(), event: 'ApexBridge OS initialized with 3 separated sheets (ACA Daily, Operational, CPA) and zero duplicates.', type: 'info' }
         ];
 
-        // Global Embedded Dataset (241 Records synced across all devices)
-        let policies = generateGlobalDataset();
+        // Deduplicated, strictly separated dataset (zero payout fields)
+        let policies = buildDeduplicatedDataset();
 
-        function generateGlobalDataset() {
+        function buildDeduplicatedDataset() {
+            const seenIds = new Set();
+            const seenPhones = new Set();
             const list = [];
+
+            function addUnique(rec) {
+                if (seenIds.has(rec.id) || seenPhones.has(rec.phone)) return;
+                seenIds.add(rec.id);
+                seenPhones.add(rec.phone);
+                list.push(rec);
+            }
+
+            // Section 1: ACA Daily (82 unique records — Marked PAID, no amounts)
+            for (let i = 1; i <= 82; i++) {
+                const area = ['214', '713', '512', '469'][i % 4];
+                addUnique({
+                    id: 'ACA-D-' + String(i).padStart(3, '0'),
+                    section: 'aca_daily',
+                    sectionLabel: 'ACA Daily',
+                    name: 'ACA Daily Transfer #' + i,
+                    phone: `+1 (${area}) 555-${String(2000 + i).slice(-4)}`,
+                    ssn: '312-44-' + String(2000 + i).slice(-4),
+                    duration: `${1 + (i % 5)}m ${String((i * 17) % 60).padStart(2, '0')}s`,
+                    status: i % 6 === 0 ? 'Pending QC' : 'Billable',
+                    notes: 'ACA Daily verified live transfer.'
+                });
+            }
+
+            // Section 2: Operational (155 unique records — Partially Paid 550$)
             const statuses = ['Converted', 'Billable', 'Converted', 'Pending QC', 'Billable'];
             for (let i = 1; i <= 155; i++) {
                 const area = ['305', '786', '954', '407', '813'][i % 5];
-                list.push({
+                addUnique({
                     id: 'OP-' + String(i).padStart(3, '0'),
-                    tab: 'operational',
+                    section: 'operational',
+                    sectionLabel: 'Operational',
                     name: 'Policyholder #' + i + ' (JJN)',
                     phone: `+1 (${area}) 555-${String(1000 + i).slice(-4)}`,
                     ssn: '452-88-' + String(1000 + i).slice(-4),
-                    campaign: 'Health Insurance Live Transfer',
                     duration: `${2 + (i % 6)}m ${String((i * 13) % 60).padStart(2, '0')}s`,
                     status: statuses[i % statuses.length],
-                    payout: 45.00,
-                    notes: 'Verified live transfer via TrackDrive router.'
+                    notes: 'JJN Protection operational live transfer.'
                 });
             }
-            for (let i = 1; i <= 82; i++) {
-                const area = ['214', '713', '512', '469'][i % 4];
-                list.push({
-                    id: 'POST-' + String(i).padStart(3, '0'),
-                    tab: 'posting',
-                    name: 'WallSt Transfer #' + i,
-                    phone: `+1 (${area}) 555-${String(2000 + i).slice(-4)}`,
-                    ssn: '312-44-' + String(2000 + i).slice(-4),
-                    campaign: 'Auto Insurance Call Buying',
-                    duration: `${1 + (i % 5)}m ${String((i * 17) % 60).padStart(2, '0')}s`,
-                    status: i % 6 === 0 ? 'Pending QC' : 'Billable',
-                    payout: 20.00,
-                    notes: 'Daily posting queue lead.'
-                });
-            }
-            const acaNames = ['Marcus Vance', 'Elena Rostova', 'Derrick Sterling', 'Samantha Reed'];
+
+            // Section 3: CPA (4 unique records — NIL)
+            const cpaNames = ['Marcus Vance', 'Elena Rostova', 'Derrick Sterling', 'Samantha Reed'];
             for (let i = 1; i <= 4; i++) {
-                list.push({
-                    id: 'ACA-' + String(i).padStart(3, '0'),
-                    tab: 'aca',
-                    name: acaNames[i - 1],
+                addUnique({
+                    id: 'CPA-' + String(i).padStart(3, '0'),
+                    section: 'cpa',
+                    sectionLabel: 'CPA',
+                    name: cpaNames[i - 1],
                     phone: `+1 (305) 891-${String(4410 + i)}`,
                     ssn: '781-23-' + String(3000 + i).slice(-4),
-                    campaign: 'ACA CPA 40$+ VoIP Daily 60$',
                     duration: `06m ${14 + i}s`,
                     status: 'Converted',
-                    payout: 100.00,
-                    notes: 'High-intent ACA enrollment verified & funded.'
+                    notes: 'CPA queue record.'
                 });
             }
+
             return list;
         }
 
@@ -727,42 +689,92 @@
             document.getElementById('sidebarRole').textContent = found.role;
             document.getElementById('sidebarAvatar').textContent = found.username.charAt(0).toUpperCase();
 
-            // Role-Based Navigation & Visibility Enforcement
             const adminSection = document.getElementById('adminNavSection');
             const navDashboard = document.getElementById('nav-dashboard');
-            const navLogs = document.getElementById('nav-logs');
-            const navCampaigns = document.getElementById('nav-campaigns');
+            const navAca = document.getElementById('nav-aca_daily');
+            const navOp = document.getElementById('nav-operational');
+            const navCpa = document.getElementById('nav-cpa');
             const ssnBtn = document.getElementById('ssnToggleBtn');
 
             if (found.role === 'ADMIN') {
                 adminSection.classList.remove('hidden');
                 navDashboard.classList.remove('hidden');
-                navLogs.classList.remove('hidden');
-                navCampaigns.classList.remove('hidden');
+                navAca.classList.remove('hidden');
+                navOp.classList.remove('hidden');
+                navCpa.classList.remove('hidden');
                 ssnBtn.classList.remove('hidden');
                 navigate('dashboard');
             } else if (found.role === 'CLIENT') {
                 adminSection.classList.add('hidden');
                 navDashboard.classList.remove('hidden');
-                navLogs.classList.remove('hidden');
-                navCampaigns.classList.remove('hidden');
+                navAca.classList.remove('hidden');
+                navOp.classList.remove('hidden');
+                navCpa.classList.remove('hidden');
                 ssnMasked = true;
-                ssnBtn.classList.add('hidden'); // Client cannot unmask raw SSNs
+                ssnBtn.classList.add('hidden');
                 navigate('dashboard');
             } else if (found.role === 'PUBLISHER') {
                 adminSection.classList.add('hidden');
                 navDashboard.classList.add('hidden');
-                navLogs.classList.add('hidden');
-                navCampaigns.classList.add('hidden');
+                navAca.classList.add('hidden');
+                navOp.classList.add('hidden');
+                navCpa.classList.add('hidden');
                 navigate('publishers');
             }
 
             renderVelocityChart();
-            updateDashboardKPIs();
-            renderLogsTable();
+            updateSectionCounts();
             renderUsers();
             renderAuditLog();
             startSessionTimer();
+        }
+
+        function updateSectionCounts() {
+            const acaCount = policies.filter(p => p.section === 'aca_daily').length;
+            const opCount = policies.filter(p => p.section === 'operational').length;
+            const cpaCount = policies.filter(p => p.section === 'cpa').length;
+
+            document.getElementById('count-aca_daily').textContent = acaCount;
+            document.getElementById('count-operational').textContent = opCount;
+            document.getElementById('count-cpa').textContent = cpaCount;
+
+            document.getElementById('chip-aca_daily').textContent = `ACA Daily (${acaCount})`;
+            document.getElementById('chip-operational').textContent = `Operational (${opCount})`;
+            document.getElementById('chip-cpa').textContent = `CPA (${cpaCount})`;
+        }
+
+        function openSheetSection(sectionKey) {
+            if (currentUser && currentUser.role === 'PUBLISHER') {
+                navigate('publishers');
+                return;
+            }
+            activeSheet = sectionKey;
+            navigate('logs');
+
+            ['aca_daily', 'operational', 'cpa'].forEach(key => {
+                const chip = document.getElementById(`chip-${key}`);
+                const navBtn = document.getElementById(`nav-${key}`);
+                if (chip) {
+                    chip.className = key === sectionKey
+                        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+                        : 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+                }
+                if (navBtn) {
+                    navBtn.className = key === sectionKey
+                        ? 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-indigo-600/15 text-indigo-300 border border-indigo-500/20 transition'
+                        : 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition';
+                }
+            });
+
+            const meta = sectionMeta[sectionKey];
+            document.getElementById('pageTitle').textContent = `${meta.title} — Sheet Records`;
+            document.getElementById('pageSubtitle').textContent = meta.subtitle;
+
+            const pill = document.getElementById('sectionSettlementPill');
+            pill.textContent = meta.settlementLabel;
+            pill.className = `px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border ${meta.pillClass}`;
+
+            renderLogsTable();
         }
 
         function navigate(view) {
@@ -773,32 +785,32 @@
                 view = 'dashboard';
             }
 
-            activeView = view;
-            const views = ['dashboard', 'logs', 'campaigns', 'publishers', 'security'];
+            const views = ['dashboard', 'logs', 'publishers', 'security'];
             views.forEach(v => {
                 const el = document.getElementById(`view-${v}`);
-                const navEl = document.getElementById(`nav-${v}`);
                 if (el) el.classList.toggle('hidden', v !== view);
-                if (navEl) {
-                    if (v === view) {
-                        navEl.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-indigo-600/15 text-indigo-300 border border-indigo-500/20 transition';
-                    } else {
-                        navEl.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition';
-                    }
-                }
             });
 
-            const titles = {
-                dashboard: ['Live Operations Dashboard', 'JJN Protection & WallSt DFS Real-Time Telemetry'],
-                logs: ['Call & Lead Logs', 'High-density routing records, caller IDs & policy dispositions'],
-                campaigns: ['Campaigns & Buyers', 'Active buyer targets, CPA rates & concurrency buffers'],
-                publishers: ['Publishers & Sources', 'WallSt DFS traffic volume, conversion rates & settlements'],
-                security: ['Security & Audit Governance', 'Role-based access matrix & immutable session logs']
-            };
-            document.getElementById('pageTitle').textContent = titles[view][0];
-            document.getElementById('pageSubtitle').textContent = titles[view][1];
+            ['dashboard', 'aca_daily', 'operational', 'cpa', 'publishers', 'security'].forEach(navKey => {
+                const navEl = document.getElementById(`nav-${navKey}`);
+                if (!navEl) return;
+                const isActive = (view === 'logs') ? (navKey === activeSheet) : (navKey === view);
+                navEl.className = isActive
+                    ? 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-indigo-600/15 text-indigo-300 border border-indigo-500/20 transition'
+                    : 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition';
+            });
 
-            // Close mobile drawer if open
+            if (view === 'dashboard') {
+                document.getElementById('pageTitle').textContent = 'Live Operations Dashboard';
+                document.getElementById('pageSubtitle').textContent = 'Separated Sheet Architecture • ACA Daily, Operational & CPA';
+            } else if (view === 'publishers') {
+                document.getElementById('pageTitle').textContent = 'Publishers & Sources';
+                document.getElementById('pageSubtitle').textContent = 'WallSt DFS traffic volume & status (Payouts hidden)';
+            } else if (view === 'security') {
+                document.getElementById('pageTitle').textContent = 'Security & Audit Governance';
+                document.getElementById('pageSubtitle').textContent = 'Role-based access matrix & immutable session logs';
+            }
+
             const sidebar = document.getElementById('sidebar');
             if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
                 toggleMobileSidebar();
@@ -857,7 +869,7 @@
             const hourlyCounts = [14, 22, 29, 34, 26, 31, 36, 24, 15, 10];
             const maxVal = Math.max(...hourlyCounts);
 
-            hourlyCounts.forEach((count, idx) => {
+            hourlyCounts.forEach(count => {
                 const pct = Math.round((count / maxVal) * 100);
                 const barWrapper = document.createElement('div');
                 barWrapper.className = 'flex-1 flex flex-col items-center gap-1.5 h-full justify-end group';
@@ -876,46 +888,12 @@
             });
         }
 
-        function updateDashboardKPIs() {
-            const total = policies.length;
-            const converted = policies.filter(p => p.status === 'Converted' || p.status === 'Billable').length;
-            const grossRev = policies
-                .filter(p => p.status === 'Converted' || p.status === 'Billable')
-                .reduce((acc, p) => acc + p.payout, 0);
-            const convRate = total > 0 ? ((converted / total) * 100).toFixed(1) : '0.0';
-            const netMargin = grossRev * 0.48;
-
-            document.getElementById('kpiTotalCalls').textContent = total;
-            document.getElementById('kpiConverted').textContent = converted;
-            document.getElementById('kpiConvRate').textContent = `${convRate}% CR`;
-            document.getElementById('kpiGrossRev').textContent = `$${grossRev.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-            document.getElementById('kpiNetMargin').textContent = `$${netMargin.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-        }
-
-        function setSheetFilter(sheet) {
-            activeSheetFilter = sheet;
-            ['all', 'operational', 'posting', 'aca'].forEach(s => {
-                const btn = document.getElementById(`chip-${s}`);
-                if (btn) {
-                    btn.className = s === sheet
-                        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
-                        : 'px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
-                }
-            });
-            renderLogsTable();
-        }
-
-        function handleDateFilter() {
-            renderLogsTable();
-        }
-
         function getStatusBadgeClass(status) {
             switch (status) {
                 case 'Converted': return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
                 case 'Billable': return 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20';
                 case 'Pending QC': return 'bg-amber-500/10 text-amber-300 border-amber-500/20';
                 case 'Duplicate': return 'bg-slate-500/10 text-slate-400 border-slate-500/20';
-                case 'Clawback': return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
                 default: return 'bg-slate-800 text-slate-300 border-slate-700';
             }
         }
@@ -928,17 +906,17 @@
             const query = document.getElementById('logSearchInput').value.trim().toLowerCase();
             const statusVal = document.getElementById('statusFilter').value;
 
-            let filtered = policies.filter(p => {
-                if (activeSheetFilter !== 'all' && p.tab !== activeSheetFilter) return false;
+            const sectionRecords = policies.filter(p => p.section === activeSheet);
+            const filtered = sectionRecords.filter(p => {
                 if (statusVal !== 'all' && p.status !== statusVal) return false;
                 if (query) {
-                    const hay = `${p.id} ${p.name} ${p.phone} ${p.campaign}`.toLowerCase();
+                    const hay = `${p.id} ${p.name} ${p.phone}`.toLowerCase();
                     if (!hay.includes(query)) return false;
                 }
                 return true;
             });
 
-            document.getElementById('logsCountLabel').textContent = `Showing ${filtered.length} of ${policies.length} records`;
+            document.getElementById('logsCountLabel').textContent = `Showing ${filtered.length} of ${sectionRecords.length} unique ${sectionMeta[activeSheet].title} records`;
 
             filtered.forEach(p => {
                 const tr = document.createElement('tr');
@@ -954,12 +932,11 @@
                     <td class="p-3 font-medium text-white">${escapeHTML(p.name)}</td>
                     <td class="p-3 font-mono text-slate-400">${escapeHTML(p.phone)}</td>
                     <td class="p-3 font-mono text-slate-400">${escapeHTML(displaySsn)}</td>
-                    <td class="p-3 text-slate-300">${escapeHTML(p.campaign)}</td>
+                    <td class="p-3 text-slate-300 font-medium">${escapeHTML(p.sectionLabel)}</td>
                     <td class="p-3 font-mono text-slate-400">${escapeHTML(p.duration)}</td>
-                    <td class="p-3">
+                    <td class="p-3 text-right">
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-mono border ${getStatusBadgeClass(p.status)}">${escapeHTML(p.status)}</span>
                     </td>
-                    <td class="p-3 text-right font-mono font-semibold text-emerald-400">$${p.payout.toFixed(2)}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -992,9 +969,9 @@
             document.getElementById('drawerSsn').textContent = (ssnMasked || currentUser.role !== 'ADMIN')
                 ? '***-**-' + record.ssn.slice(-4)
                 : record.ssn;
-            document.getElementById('drawerCampaign').textContent = record.campaign;
+            document.getElementById('drawerSection').textContent = record.sectionLabel;
+            document.getElementById('drawerSettlement').textContent = sectionMeta[record.section].settlementLabel;
             document.getElementById('drawerDuration').textContent = record.duration;
-            document.getElementById('drawerPayout').textContent = `$${record.payout.toFixed(2)}`;
             document.getElementById('drawerStatusSelect').value = record.status;
             document.getElementById('drawerNotes').value = record.notes || '';
 
@@ -1018,29 +995,35 @@
             record.status = newStatus;
             record.notes = newNotes;
 
-            logAudit(`Updated ${record.id} disposition to "${newStatus}" by ${currentUser.username}`, 'info');
-            updateDashboardKPIs();
+            logAudit(`Updated ${record.id} (${record.sectionLabel}) to "${newStatus}" by ${currentUser.username}`, 'info');
             renderLogsTable();
             closeDrawer();
         }
 
-        function exportCsvOrJson() {
+        function exportSectionJson() {
+            const sectionRecords = policies.filter(p => p.section === activeSheet);
             const payload = {
                 exportedAt: new Date().toISOString(),
-                operator: currentUser ? currentUser.username : 'unknown',
-                recordCount: policies.length,
-                records: policies.map(p => ({
-                    ...p,
-                    ssn: (ssnMasked || currentUser.role !== 'ADMIN') ? '***-**-' + p.ssn.slice(-4) : p.ssn
+                section: sectionMeta[activeSheet].title,
+                settlementStatus: sectionMeta[activeSheet].settlementLabel,
+                uniqueRecordCount: sectionRecords.length,
+                records: sectionRecords.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    phone: p.phone,
+                    ssn: (ssnMasked || currentUser.role !== 'ADMIN') ? '***-**-' + p.ssn.slice(-4) : p.ssn,
+                    section: p.sectionLabel,
+                    duration: p.duration,
+                    status: p.status
                 }))
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `ApexBridge_Telemetry_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `ApexBridge_${activeSheet}_${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
-            logAudit(`Exported telemetry snapshot (${policies.length} records).`, 'success');
+            logAudit(`Exported ${sectionMeta[activeSheet].title} sheet (${sectionRecords.length} unique records).`, 'success');
         }
 
         function renderUsers() {
